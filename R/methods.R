@@ -960,6 +960,37 @@ reset <- function(object) {
 }
 
 
+# logLik ------------------------------------------------------------------
+
+#' Extract the collapsed joint log-likelihood
+#'
+#' @param object A model created by [LDA()], [JST()] or [rJST()].
+#' @param ... Unused.
+#' @details The score integrates out the document and word distributions,
+#'   retaining the observed words and current topic assignments, plus
+#'   sentiment assignments for JST and rJST.
+#' @note If **topicmodels** is attached, use `stats::logLik(object)` for
+#'   LDA models fitted with **sentopics** to avoid a method resolution
+#'   conflict.
+#' @return An object of class `logLik` with `df = NA` and `nobs` equal to
+#'   the number of documents. The value is `NA` for unfitted models.
+#' @importFrom stats logLik
+#' @export
+#' @examples
+#' model <- fit(JST(ECB_press_conferences_tokens[1:10], K = 2), 5,
+#'              displayProgress = FALSE)
+#' logLik(model)
+logLik.sentopicsmodel <- function(object, ...) {
+  value <- NA_real_
+  if (object$it > 0 && !is.null(object$za) && !isTRUE(attr(object, "approx"))) {
+    value <- object$logLikelihood[object$it]
+    if (!length(value) || !is.finite(value) || value == 0) {
+      value <- multLikelihood(object)["WTS", "logLik"]
+    }
+  }
+  structure(value, df = NA_integer_, nobs = length(object$tokens), class = "logLik")
+}
+
 # melt --------------------------------------------------------------------
 
 #' @importFrom data.table melt

@@ -36,6 +36,16 @@ check_model_prior <- function(value, name, allow_zero = FALSE) {
   }
 }
 
+# Keep the three component traces aligned with the sampler's iteration counter.
+empty_likelihood_trace <- function(iterations) {
+  missing <- rep(NA_real_, iterations)
+  structure(missing, components = list(
+    logLikelihoodW = missing,
+    logLikelihoodL1 = missing,
+    logLikelihoodL2 = missing
+  ))
+}
+
 ## function extracting c++ model and transform it to a R object
 extract_cppModel <- function(x, base) {
   rModel <- list()
@@ -852,12 +862,13 @@ multLikelihoodW <- function(x) {
   if (is.null(x$zw)) {
     x$zw <- rebuild_zw(x)
   }
-  epsilon <- 10^-12
+  # Match the sampler's lgamma offsets in all three components.
+  epsilon <- 1e-9
   logLik <- 0
   logLikMultinomial <- 0
 
   for (z in 1:(x$L1 * x$L2)) {
-    numOne <- lgamma(sum(x$beta[z, ]))
+    numOne <- lgamma(sum(x$beta[z, ]) + epsilon)
     denomOne <- sum(lgamma(x$beta[z, ] + epsilon))
 
     numMultinomial <- lgamma(sum(x$zw[z, ]) + 1)
@@ -884,7 +895,7 @@ multLikelihoodL1 <- function(x) {
   if (is.null(x$zd)) {
     x$zd <- rebuild_zd(x)
   }
-  epsilon <- 10^-8
+  epsilon <- 1e-9
   logLik <- 0
   logLikMultinomial <- 0
   C <- rep(1L, length(x$tokens))
@@ -920,10 +931,14 @@ multLikelihoodL1 <- function(x) {
   stats::setNames(c(logLik, logLikMultinomial), c("logLik", "logLik2"))
 }
 multLikelihoodL2 <- function(x) {
+  # With one category, the assignment has probability one.
+  if (x$L2 == 1) {
+    return(c(logLik = 0, logLik2 = 0))
+  }
   if (is.null(x$zd)) {
     x$zd <- rebuild_zd(x)
   }
-  epsilon <- 10^-12
+  epsilon <- 1e-9
   logLik <- 0
   logLikMultinomial <- 0
   C <- rep(1L, length(x$tokens))

@@ -107,6 +107,7 @@ test_that("from topicmodels", {
   )
 
   LDA <- as.LDA(lda, docs = AssociatedPress)
+  expect_true(is.finite(stats::logLik(LDA)))
 
   # check posterior
   expect_equal(unname(LDA$phi[order(LDA$vocabulary$word), ]), exp(t(lda@beta)))
@@ -131,6 +132,7 @@ test_that("from topicmodels", {
   )
 
   LDA <- as.LDA(vem, docs = AssociatedPress)
+  expect_true(is.na(stats::logLik(LDA)))
 
   # check posterior
   expect_equal(unname(LDA$phi[order(LDA$vocabulary$word), ]), exp(t(vem@beta)))

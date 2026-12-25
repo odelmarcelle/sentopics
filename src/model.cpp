@@ -957,6 +957,7 @@ double model::computeLogLikelihoodW() {
 
 // compute component p(s|t) of the likelihood
 double model::computeLogLikelihoodL2() {
+  if (L2 == 1) return 0.0;
 
   const double epsilon = 0.000000001; // a very small epsilon is added to avoid lgamma(0)
 

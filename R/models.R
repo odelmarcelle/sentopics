@@ -206,6 +206,7 @@ rJST.LDA <- function(x, lexicon = NULL, S = 3, gamma = 5, ...) {
   }
 
   stopifnot(check_integrity(x))
+  x$logLikelihood <- empty_likelihood_trace(x$it)
   x <- fit(x, 0, displayProgress = FALSE)
 
   as.rJST(x)

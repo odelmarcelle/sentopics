@@ -168,6 +168,9 @@ merge_topics <- function(x, merging_list) {
     x$pi <- array(1 / S, dim = c(S, newK, length(x$tokens)))
   }
 
+  if (newK != x$K) {
+    x$logLikelihood <- empty_likelihood_trace(x$it)
+  }
   x$K <- as.numeric(newK)
 
   stopifnot(check_integrity(x))

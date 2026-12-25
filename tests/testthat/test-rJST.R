@@ -129,5 +129,6 @@ test_that("from LDA works", {
     (unlist(rJST$za, use.names = FALSE) - 1) %/% rJST$S + 1
   )
   expect_identical(LDA$it, rJST$it)
-  expect_identical(LDA$logLikelihood, rJST$logLikelihood)
+  expect_true(all(is.na(rJST$logLikelihood)))
+  expect_true(all(is.finite(LDA$logLikelihood)))
 })

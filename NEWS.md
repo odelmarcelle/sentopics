@@ -1,5 +1,10 @@
 # sentopics 1.1.1 (unreleased)
 
+* Add `logLik()` for LDA, JST and rJST models. It returns the collapsed joint
+  log-likelihood of the words and their current assignments, even when
+  `computeLikelihood = FALSE`. Merging topics or converting LDA to rJST
+  now marks earlier likelihoods as `NA` and preserves iteration numbers.
+
 * Skip some slow tests on CRAN.
 
 * Pass the sunburst chart rotation to Plotly as a numeric value.

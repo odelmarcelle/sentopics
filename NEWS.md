@@ -1,5 +1,9 @@
 # sentopics 1.1.1 (unreleased)
 
+* Add `coef()` to extract fitted probabilities with their original dimension
+  order and labels. LDA returns `theta` and `phi`. JST and rJST also return
+  `pi`.
+
 * Add `logLik()` for LDA, JST and rJST models. It returns the collapsed joint
   log-likelihood of the words and their current assignments, even when
   `computeLikelihood = FALSE`. Merging topics or converting LDA to rJST

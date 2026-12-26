@@ -48,3 +48,49 @@ test_that("a change of model clears old scores and preserves iteration numbering
   expect_true(all(is.finite(model$logLikelihood)))
   expect_identical(merge_topics(model, list(3, 1, 2))$logLikelihood, model$logLikelihood)
 })
+
+test_that("coef preserves the fitted distributions, dimension order and labels", {
+  toks <- ECB_press_conferences_tokens[1:12]
+  for (model in list(LDA(toks, K = 2), JST(toks, K = 2), rJST(toks, K = 2))) {
+    expect_error(coef(model), "fit")
+    x <- fit(model, 3, displayProgress = FALSE)
+    sentopics_labels(x) <- list(topic = c("A", "B"))
+    cf <- coef(x)
+    expect_identical(dimnames(cf$theta)$doc_id, names(toks))
+    expect_identical(dimnames(cf$phi)$topic, c("A", "B"))
+    expect_identical(cf$theta, x$theta)
+    expect_identical(cf$phi, x$phi)
+    if (inherits(x, "LDA")) {
+      expect_named(cf, c("theta", "phi"))
+    } else {
+      expect_named(cf, c("theta", "phi", "pi"))
+      expect_identical(cf$pi, x$pi)
+    }
+  }
+})
+
+test_that("coef preserves the layer order and labels of low-level models", {
+  toks <- ECB_press_conferences_tokens[1:12]
+  for (reverse in c(FALSE, TRUE)) {
+    model <- sentopicsmodel(toks, L1 = 2, L2 = 3, reverse = reverse)
+    expect_error(coef(model), "fit")
+    x <- fit(model, 2, displayProgress = FALSE)
+    expect_identical(coef(x), x[c("L1post", "L2post", "phi")])
+  }
+})
+
+test_that("coef distinguishes a single-sentiment rJST from its low-level representation", {
+  model <- rJST(ECB_press_conferences_tokens[1:12], K = 2, S = 1)
+  x <- fit(model, 2, displayProgress = FALSE)
+  cf <- coef(x)
+  expect_equal(dim(cf$pi), c(1, 2, 12))
+  expect_equal(dim(cf$phi), c(nrow(x$vocabulary), 1, 2))
+  raw <- as.sentopicsmodel(x)
+  expect_identical(coef(raw), raw[c("L1post", "L2post", "phi")])
+})
+
+test_that("coef retains the word dimension for a one-word vocabulary", {
+  model <- LDA(quanteda::tokens(c("word", "word word")), K = 2)
+  x <- fit(model, 2, displayProgress = FALSE)
+  expect_equal(dim(coef(x)$phi), c(1, 2))
+})

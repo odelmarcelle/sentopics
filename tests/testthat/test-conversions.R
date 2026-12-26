@@ -133,6 +133,7 @@ test_that("from topicmodels", {
 
   LDA <- as.LDA(vem, docs = AssociatedPress)
   expect_true(is.na(stats::logLik(LDA)))
+  expect_identical(coef(LDA)$theta, LDA$theta)
 
   # check posterior
   expect_equal(unname(LDA$phi[order(LDA$vocabulary$word), ]), exp(t(vem@beta)))

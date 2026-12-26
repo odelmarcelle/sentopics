@@ -1126,6 +1126,63 @@ melt.sentopicsmodel <- function(data, ..., include_docvars = FALSE) {
 
 # Accessors ---------------------------------------------------------------
 
+fitted_distributions <- function(object, components) {
+  if (object$it < 1) {
+    stop("Estimate the model with fit() before extracting coefficients.", call. = FALSE)
+  }
+  object[components]
+}
+
+#' Extract fitted probability distributions
+#'
+#' @param object A fitted [LDA()], [JST()], [rJST()] or [sentopicsmodel()] object.
+#' @param ... Unused.
+#'
+#' @return A named list of fitted probability matrices and arrays with the
+#'   same dimension order and labels as in the fitted model.
+#'
+#'   * `theta` gives topic probabilities by document (document x topic) in
+#'     LDA and rJST. In JST these are conditional on sentiment
+#'     (topic x sentiment x document).
+#'   * `phi` gives word probabilities in LDA (word x topic), JST
+#'     (word x topic x sentiment) and rJST (word x sentiment x topic).
+#'   * `pi` gives sentiment probabilities in JST (document x sentiment) and
+#'     rJST (sentiment x topic x document). LDA has no `pi`.
+#'
+#'   For a low-level [sentopicsmodel()] object, `coef()` returns `L1post`,
+#'   `L2post` and `phi` in their original layer order.
+#'
+#' @seealso [melt.sentopicsmodel()] for long-format document mixtures.
+#' @importFrom stats coef
+#' @export
+#' @examples
+#' model <- fit(LDA(ECB_press_conferences_tokens[1:10], K = 2), 5,
+#'              displayProgress = FALSE)
+#' cf <- coef(model)
+#' names(cf)
+#' cf$theta[1:2, ]
+coef.sentopicsmodel <- function(object, ...) {
+  fitted_distributions(object, c("L1post", "L2post", "phi"))
+}
+
+#' @rdname coef.sentopicsmodel
+#' @export
+coef.LDA <- function(object, ...) {
+  fitted_distributions(object, c("theta", "phi"))
+}
+
+#' @rdname coef.sentopicsmodel
+#' @export
+coef.JST <- function(object, ...) {
+  fitted_distributions(object, c("theta", "phi", "pi"))
+}
+
+#' @rdname coef.sentopicsmodel
+#' @export
+coef.rJST <- function(object, ...) {
+  fitted_distributions(object, c("theta", "phi", "pi"))
+}
+
 ## TODO: structure() for attributes ie structure(NextMethod(), class="foo")?
 #' @export
 `[[.multi_chains` <- function(x, i, ...) {

@@ -1059,12 +1059,12 @@ as.LDA.sentopicsmodel <- function(x, ...) {
       doc_id = names(x$tokens),
       topic = create_labels(x, "LDA", flat = FALSE)[["L1"]]
     )
+    # Drop only the sentiment dimension, even for one word or one topic.
+    dim(x$phi) <- dim(x$phi)[c(1, 3)]
     dimnames(x$phi) <- list(
       word = x$vocabulary$word,
-      sent = levels(x$vocabulary$lexicon),
-      topic = create_labels(x, "LDA", flat = FALSE)[["L1"]]
+      topic = colnames(x$L1post)
     )
-    x$phi <- x$phi[, 1, ]
   }
   rename <- replace(rename, names(translate), translate)[rename]
   names(x) <- rename

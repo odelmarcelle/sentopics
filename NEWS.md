@@ -1,5 +1,8 @@
 # sentopics 1.1.1 (unreleased)
 
+* Fix `docvars()` for topic models so that it returns only the requested
+  document variable when `field` is supplied.
+
 * Add a `plot()` method for `top_words` objects. It displays the selected
   words and scores by topic and sentiment without recomputing the rankings.
 

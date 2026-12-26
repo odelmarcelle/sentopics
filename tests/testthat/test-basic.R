@@ -18,6 +18,11 @@ test_that("fitting a sentopicsmodel works", {
   expect_true(all(c("L1post", "L2post", "phi") %in% names(sentopicsmodel)))
 })
 
+test_that("docvars returns all document variables or the requested field", {
+  expect_identical(docvars(sentopicsmodel), docvars(toks))
+  expect_identical(docvars(sentopicsmodel, field = ".date"), docvars(toks, ".date"))
+})
+
 test_that("reset works", {
   res <- reset(sentopicsmodel)
   expect_equal(res$it, 0)

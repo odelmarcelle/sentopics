@@ -1486,7 +1486,7 @@ quanteda::docvars
 #' @method docvars sentopicsmodel
 #' @export
 docvars.sentopicsmodel <- function(x, field = NULL) {
-  quanteda::docvars(x$tokens)
+  quanteda::docvars(x$tokens, field = field)
 }
 
 #' @importFrom quanteda tokens

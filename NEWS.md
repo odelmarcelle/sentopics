@@ -1,5 +1,10 @@
 # sentopics 1.1.1 (unreleased)
 
+* Add `summary()` methods for models and multiple chains.
+  Model summaries show corpus and model dimensions, priors and, after fitting,
+  the collapsed joint log-likelihood and leading words. Chain summaries show
+  the iteration count and log-likelihood for each chain.
+
 * Add `coef()` to extract fitted probabilities with their original dimension
   order and labels. LDA returns `theta` and `phi`. JST and rJST also return
   `pi`.

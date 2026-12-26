@@ -40,6 +40,7 @@ test_that("a change of model clears old scores and preserves iteration numbering
     components <- attr(x$logLikelihood, "components")
     expect_true(all(is.na(unlist(components))))
     expect_identical(as.numeric(logLik(x)), multLikelihood(x)[1, 1])
+    expect_true(is.finite(summary(x)$logLik))
 
     resumed <- fit(x, 1, displayProgress = FALSE)
     expect_true(all(is.na(resumed$logLikelihood[seq_len(x$it)])))
@@ -47,6 +48,15 @@ test_that("a change of model clears old scores and preserves iteration numbering
   }
   expect_true(all(is.finite(model$logLikelihood)))
   expect_identical(merge_topics(model, list(3, 1, 2))$logLikelihood, model$logLikelihood)
+})
+
+test_that("multi-chain summaries include unrecorded log likelihoods", {
+  model <- JST(ECB_press_conferences_tokens[1:12], K = 2)
+  chains <- fit(model, 3, nChains = 2, seed = 42, computeLikelihood = FALSE,
+                displayProgress = FALSE)
+  expected <- c(logLik(chains[[1]]), logLik(chains[[2]]))
+  expect_true(all(is.finite(expected)))
+  expect_equal(summary(chains)$chains$logLik, expected)
 })
 
 test_that("coef preserves the fitted distributions, dimension order and labels", {
@@ -93,4 +103,72 @@ test_that("coef retains the word dimension for a one-word vocabulary", {
   model <- LDA(quanteda::tokens(c("word", "word word")), K = 2)
   x <- fit(model, 2, displayProgress = FALSE)
   expect_equal(dim(coef(x)$phi), c(1, 2))
+})
+
+test_that("summaries distinguish unfitted and fitted models and retain small vocabularies", {
+  model <- LDA(quanteda::tokens(c("word", "word word")), K = 2)
+  fresh <- summary(model)
+  expect_s3_class(fresh, "summary.sentopicsmodel")
+  expect_false(fresh$fitted)
+  expect_null(fresh$top_words)
+  expect_output(print(fresh), "Status: Unfitted")
+
+  x <- fit(model, 2, displayProgress = FALSE)
+  s <- summary(x)
+  expect_true(s$fitted)
+  expect_identical(s$model, "LDA")
+  expect_equal(c(s$documents, s$tokens, s$vocabulary, s$K), c(2, 3, 1, 2))
+  expect_named(s$priors, c("alpha", "beta"))
+  expect_equal(s$logLik, as.numeric(logLik(x)))
+  expect_equal(s$top_words$word, c("word", "word"))
+  expect_output(print(s), "Documents: 2  Tokens: 3  Vocabulary size: 1")
+  expect_output(expect_invisible(print(s)), "Collapsed joint log-likelihood: ")
+})
+
+test_that("sentopicsmodel summaries keep the original layer order and prior names", {
+  toks <- ECB_press_conferences_tokens[1:12]
+  for (reverse in c(TRUE, FALSE)) {
+    model <- sentopicsmodel(toks, L1 = 3, L2 = 2, L1prior = 1:3, L2prior = 4:5,
+                            reverse = reverse)
+    s <- summary(model)
+    expect_equal(s$priors, list(L1prior = c(1, 3), L2prior = c(4, 5), beta = c(.01, .01)))
+    chains <- fit(model, 2, nChains = 2, seed = 42, displayProgress = FALSE)
+    for (x in list(s, summary(chains[[1]]), summary(chains))) {
+      expect_equal(c(x$L1, x$L2), c(3, 2))
+      expect_identical(x$reverse, reverse)
+      expect_output(print(x), paste("L1: 3  L2: 2  Reverse:", reverse))
+    }
+  }
+})
+
+test_that("multi-chain summaries respect chain selection and shared inputs", {
+  toks <- ECB_press_conferences_tokens[1:12]
+  x <- fit(JST(toks, K = 2, S = 3), 3, nChains = 2, seed = 42, displayProgress = FALSE)
+  selected <- x[2:1]
+  s <- summary(selected)
+  expect_s3_class(s, "summary.multi_chains")
+  expect_identical(s$model, "JST")
+  expect_equal(c(s$nChains, s$K, s$S, s$documents), c(2, 2, 3, length(toks)))
+  expect_equal(s$chains$chain, names(selected))
+  expect_equal(s$chains$iterations, c(3, 3))
+  expect_equal(s$chains$logLik, c(logLik(x[[2]]), logLik(x[[1]])))
+  expect_equal(summary(x[2])$nChains, 1)
+  expect_identical(summary(unname(x))$chains, summary(x)$chains)
+  expect_error(summary(x[0]), "No chains")
+  expect_error(summary(x["missing"]), "Missing chain")
+  expect_error(summary(x[c(1, 3)]), "Missing chain")
+  expect_output(print(s), "Model: JST  Topics: 2  Sentiments: 3")
+  expect_output(print(s), "Chains: 2")
+  expect_output(expect_invisible(print(s)), "chain2")
+})
+
+test_that("model summaries retain the original top words and group them only for printing", {
+  x <- fit(rJST(ECB_press_conferences_tokens[1:12], K = 2), 3, displayProgress = FALSE)
+  sentopics_labels(x) <- list(topic = c("A", "B"))
+  words <- top_words(x, 5, method = "probability")
+  s <- summary(x)
+  expect_identical(s$top_words, words)
+  expect_output(print(s), paste(words$word[1:5], collapse = ", "), fixed = TRUE)
+  expect_output(print(s), "A +sent1 +5 +[[:alnum:]]", width = 40)
+  expect_identical(s$top_words, words)
 })

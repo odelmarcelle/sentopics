@@ -108,6 +108,7 @@ test_that("from topicmodels", {
 
   LDA <- as.LDA(lda, docs = AssociatedPress)
   expect_true(is.finite(stats::logLik(LDA)))
+  expect_output(print(summary(LDA)), "^Model: LDA")
 
   # check posterior
   expect_equal(unname(LDA$phi[order(LDA$vocabulary$word), ]), exp(t(lda@beta)))
@@ -133,6 +134,9 @@ test_that("from topicmodels", {
 
   LDA <- as.LDA(vem, docs = AssociatedPress)
   expect_true(is.na(stats::logLik(LDA)))
+  s <- summary(LDA)
+  expect_true(s$approximate)
+  expect_output(print(s), "^! This model was imported into sentopics")
   expect_identical(coef(LDA)$theta, LDA$theta)
 
   # check posterior

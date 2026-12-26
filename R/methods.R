@@ -1,9 +1,10 @@
 # print -------------------------------------------------------------------
 
 sentopics_print_extend <- function(extended = FALSE) {
-  methods <- c("fit", "melt", "top_words", "plot")
+  methods <- c("fit", "summary", "melt", "top_words", "plot")
   explain <- c(
     "Estimate the model using Gibbs sampling",
+    "Summarize the model, corpus and leading words",
     "Extract estimated document-topic/sentiment mixtures",
     "Return a data.table with the top words of each topic/sentiment",
     "Plot a sunburst chart representing the estimated mixtures"
@@ -122,6 +123,176 @@ print.top_words <- function(x, ...) {
       paste0("value[", attr(x, "method"), "]")
   }
   NextMethod()
+}
+
+# summary -----------------------------------------------------------------
+
+#' Summarize a topic model
+#'
+#' @param object A model created by [LDA()], [JST()], [rJST()] or [sentopicsmodel()].
+#' @param x A summary returned by `summary(object)`.
+#' @param ... Unused.
+#' @return `summary()` returns a `summary.sentopicsmodel` list containing the
+#'   model and corpus dimensions, fitting status, iteration count and prior
+#'   ranges. For fitted models, the summary includes the collapsed joint
+#'   log-likelihood and a `top_words` component containing the result of
+#'   `top_words(object, 5, method = "probability")`. `print()` groups the
+#'   words by the model dimensions and returns its input invisibly.
+#' @note For models imported without latent topic assignments for each token,
+#'   `summary()` omits prior ranges and reports `NA` for the collapsed joint
+#'   log-likelihood.
+#' @seealso [coef.sentopicsmodel()], [logLik.sentopicsmodel()], [top_words()].
+#' @export
+#' @examples
+#' model <- LDA(ECB_press_conferences_tokens[1:10], K = 2)
+#' summary(model)
+#' summary(fit(model, 5, displayProgress = FALSE))
+summary.sentopicsmodel <- function(object, ...) {
+  out <- model_overview(object)
+  out$fitted <- object$it > 0
+  out$iterations <- object$it
+  out$approximate <- isTRUE(attr(object, "approx"))
+  if (!out$approximate) {
+    priors <- switch(out$model,
+      sentopicsmodel = c("L1prior", "L2prior", "beta"),
+      LDA = c("alpha", "beta"),
+      c("alpha", "beta", "gamma")
+    )
+    out$priors <- lapply(object[priors], range)
+  }
+  out$logLik <- as.numeric(stats::logLik(object))
+  if (out$fitted) {
+    out$top_words <- top_words(object, 5, method = "probability")
+  }
+  class(out) <- "summary.sentopicsmodel"
+  out
+}
+
+model_overview <- function(x, model = class(x)[1L], base = x) {
+  reverse <- attr(x, "reverse")
+  out <- list(
+    model = model,
+    documents = length(base$tokens),
+    tokens = sum(quanteda::ntoken(base$tokens, remove_padding = TRUE)),
+    vocabulary = nrow(base$vocabulary)
+  )
+  if (model == "sentopicsmodel") {
+    return(c(out, list(L1 = x$L1, L2 = x$L2, reverse = reverse)))
+  }
+  if (!is.null(x$K)) {
+    return(c(out, list(K = x$K, S = x$S)))
+  }
+  # Inside multi_chains, all models are stored by layer.
+  topics <- if (reverse) x$L1 else x$L2
+  sentiments <- if (model != "LDA") {
+    if (reverse) x$L2 else x$L1
+  }
+  c(out, list(K = topics, S = sentiments))
+}
+
+print_model_overview <- function(x) {
+  cat("Model: ", x$model, sep = "")
+  if (x$model == "sentopicsmodel") {
+    cat("  L1: ", x$L1, "  L2: ", x$L2, "  Reverse: ", x$reverse, sep = "")
+  } else {
+    cat("  Topics: ", x$K, sep = "")
+    if (!is.null(x$S)) cat("  Sentiments: ", x$S, sep = "")
+  }
+  cat("\n")
+  cat(
+    "Documents: ", x$documents, "  Tokens: ", x$tokens,
+    "  Vocabulary size: ", x$vocabulary, "\n", sep = ""
+  )
+}
+
+#' @rdname summary.sentopicsmodel
+#' @export
+print.summary.sentopicsmodel <- function(x, ...) {
+  if (x$approximate) {
+    cat(
+      "! This model was imported into sentopics without latent variable assignments.\n",
+      "  Some statistics may be unavailable or approximate.\n\n",
+      sep = ""
+    )
+  }
+  print_model_overview(x)
+  if (!is.null(x$priors)) {
+    ranges <- vapply(x$priors, function(bounds) {
+      paste(format(unique(bounds), trim = TRUE), collapse = " to ")
+    }, character(1))
+    cat("Priors: ", paste(names(ranges), ranges, sep = " = ", collapse = ", "), "\n",
+        sep = "")
+  }
+  if (!x$fitted) {
+    cat("Status: Unfitted\n")
+    return(invisible(x))
+  }
+  cat("Iterations: ", x$iterations, "\n", sep = "")
+  cat("Collapsed joint log-likelihood: ", format(x$logLik), "\n", sep = "")
+  cat("\nLeading words by probability:\n")
+  word <- NULL
+  groups <- intersect(names(x$top_words), c("topic", "sentiment", "L1", "L2"))
+  top <- x$top_words[
+    , list(n_words = .N, words = paste(word, collapse = ", ")), by = groups
+  ]
+  # Keep the words beside their labels even on a narrow console.
+  n <- min(nrow(top), getOption("max.print") %/% ncol(top))
+  columns <- lapply(names(top), function(name) {
+    values <- as.character(top[[name]][seq_len(n)])
+    format(c(name, values), justify = if (name == "words") "none" else "right")
+  })
+  writeLines(do.call(paste, columns))
+  if (n < nrow(top)) cat("Rows omitted: ", nrow(top) - n, "\n", sep = "")
+  invisible(x)
+}
+
+#' Summarize multiple topic model chains
+#'
+#' @param object A `multi_chains` object returned by [fit()].
+#' @param x A summary returned by `summary(object)`.
+#' @param ... Unused.
+#' @return `summary()` returns a `summary.multi_chains` list containing shared
+#'   model and corpus dimensions, the chain count and a `chains` data frame
+#'   with iterations and collapsed joint log-likelihoods for individual chains.
+#'   `print()` returns its input invisibly.
+#' @seealso [logLik.sentopicsmodel()], [chains_scores()].
+#' @export
+#' @examples
+#' chains <- fit(LDA(ECB_press_conferences_tokens[1:10], K = 2), 5,
+#'               nChains = 2, displayProgress = FALSE)
+#' summary(chains)
+summary.multi_chains <- function(object, ...) {
+  base <- attr(object, "base")
+  chains <- unclass(object)
+  if (!length(chains)) stop("No chains to summarize.", call. = FALSE)
+  if (any(vapply(chains, is.null, logical(1)))) {
+    stop("Missing chain. Check the selected chain names or indices.", call. = FALSE)
+  }
+  labels <- names(chains)
+  if (is.null(labels)) labels <- paste0("chain", seq_along(chains))
+  out <- model_overview(chains[[1L]], attr(object, "containedClass"), base)
+  out$nChains <- length(chains)
+  out$chains <- data.frame(
+    chain = labels,
+    iterations = vapply(chains, function(x) x$it, numeric(1)),
+    logLik = vapply(chains, function(x) {
+      core(x) <- base
+      as.numeric(stats::logLik(x))
+    }, numeric(1)),
+    row.names = NULL,
+    stringsAsFactors = FALSE
+  )
+  class(out) <- "summary.multi_chains"
+  out
+}
+
+#' @rdname summary.multi_chains
+#' @export
+print.summary.multi_chains <- function(x, ...) {
+  print_model_overview(x)
+  cat("Chains: ", x$nChains, "\n", sep = "")
+  print(x$chains, row.names = FALSE)
+  invisible(x)
 }
 
 # plot --------------------------------------------------------------------

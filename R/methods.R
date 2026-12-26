@@ -1,10 +1,12 @@
 # print -------------------------------------------------------------------
 
 sentopics_print_extend <- function(extended = FALSE) {
-  methods <- c("fit", "summary", "melt", "top_words", "plot")
+  methods <- c("fit", "summary", "coef", "logLik", "melt", "top_words", "plot")
   explain <- c(
     "Estimate the model using Gibbs sampling",
     "Summarize the model, corpus and leading words",
+    "Extract fitted probability distributions",
+    "Extract the collapsed joint log-likelihood",
     "Extract estimated document-topic/sentiment mixtures",
     "Return a data.table with the top words of each topic/sentiment",
     "Plot a sunburst chart representing the estimated mixtures"

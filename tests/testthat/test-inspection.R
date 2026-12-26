@@ -172,3 +172,19 @@ test_that("model summaries retain the original top words and group them only for
   expect_output(print(s), "A +sent1 +5 +[[:alnum:]]", width = 40)
   expect_identical(s$top_words, words)
 })
+
+test_that("top word plots use the extracted scores and selected facets", {
+  skip_if_not_installed("ggplot2")
+  toks <- ECB_press_conferences_tokens[1:12]
+  x <- fit(JST(toks, K = 2), 3, displayProgress = FALSE)
+  words <- top_words(x, 3, subset = topic == 2)
+  p <- plot(words)
+  built <- ggplot2::ggplot_build(p)
+  expect_equal(length(built$data), 2)
+  expect_equal(built$data[[1]]$y, words$overall)
+  expect_equal(built$data[[2]]$y, words$value)
+  expect_equal(as.character(built$layout$layout$label), paste0("sent", 1:3, "_topic2"))
+  expect_equal(p$data, plot_top_words(x, 3, subset = topic == 2)$data)
+  lda <- fit(LDA(toks, K = 2), 3, displayProgress = FALSE)
+  expect_equal(length(plot(top_words(lda, 3, "probability"))$layers), 1)
+})

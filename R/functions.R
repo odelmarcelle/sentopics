@@ -1,11 +1,14 @@
-#' Extract the most representative words from topics
+#' Extract and plot the most representative words from topics
 #'
 #' @author Olivier Delmarcelle
 #'
-#' @description Extract the top words in each topic/sentiment from a
-#'   `sentopicsmodel`.
+#' @description `top_words()` ranks words within each topic or each combination
+#'   of topic and sentiment. Use `plot()` to display the scores in the resulting
+#'   table or `plot_top_words()` to plot directly from a fitted model.
 #'
-#' @param x a `sentopicsmodel` created from the [LDA()], [JST()] or [rJST()]
+#' @param x For `top_words()` and `plot_top_words()`, a fitted model created by
+#'   [LDA()], [JST()], [rJST()] or [sentopicsmodel()]. For `plot()`, a
+#'   `top_words` object returned by `top_words()`.
 #' @param nWords the number of top words to extract
 #' @param method specify if a re-ranking function should be applied before
 #'   returning the top words. See Details for a description of each method.
@@ -18,8 +21,10 @@
 #' @param w only used when `method = "FREX"`. Determines the weight assigned to
 #'   the exclusivity score at the expense of the frequency score.
 #'
-#' @return The top words of the topic model. Depending on the output chosen, can
-#'   result in either a long-style data.frame, a `ggplot2` object or a matrix.
+#' @return By default, `top_words()` returns a `data.table` of class `top_words`
+#'   containing the selected words and their scores. With `output = "matrix"`,
+#'   it returns a matrix of words. With `output = "plot"`, it returns a
+#'   `ggplot2` plot, as do `plot_top_words()` and `plot()`.
 #'
 #' @details `"frequency"` ranks top words according to their frequency
 #'   within a topic. This method also reports the overall frequency of
@@ -65,7 +70,8 @@
 #' @examples
 #' model <- LDA(ECB_press_conferences_tokens)
 #' model <- fit(model, 10)
-#' top_words(model)
+#' words <- top_words(model)
+#' words
 #' top_words(model, output = "matrix")
 #' top_words(model, method = "FREX")
 top_words <- function(
@@ -76,9 +82,6 @@ top_words <- function(
   subset,
   w = .5
 ) {
-  ## CMD check
-  word <- value <- overall <- NULL
-
   if (x$it < 1) {
     stop("No top words yet. Iterate the model with fit() first.")
   }
@@ -111,66 +114,8 @@ top_words <- function(
       colnames(res) <- create_labels(x, class)[unique(tmp)]
       res
     },
-    "plot" = {
-      mis <- missingSuggets(c("ggplot2", "RColorBrewer"))
-      if (length(mis) > 0) {
-        stop(
-          "Suggested packages are missing for the plot output.\n",
-          "Please install first the following packages: ",
-          paste0(mis, collapse = ", "),
-          ".\n",
-          "Install command: install.packages(",
-          paste0("'", mis, "'", collapse = ", "),
-          ")"
-        )
-      }
-      tmp <- top$L2 + (x$L2) * (top$L1 - 1)
-      top$label <- factor(
-        tmp,
-        levels = seq_len(x$L1 * x$L2),
-        labels = create_labels(x, class)
-      )
-      p <- ggplot2::ggplot(
-        top,
-        ggplot2::aes(
-          reorder_within(
-            reorder_within(word, value, L1),
-            value,
-            L2
-          ),
-          value,
-          L1,
-          fill = factor(L1)
-        )
-      ) +
-        {
-          if (attr(top, "method") == "frequency") {
-            ggplot2::geom_col(
-              ggplot2::aes(y = overall),
-              show.legend = FALSE,
-              fill = "grey",
-              alpha = .8
-            )
-          }
-        } +
-        ggplot2::geom_col(show.legend = FALSE) +
-        ggplot2::facet_wrap(
-          . ~ label,
-          strip.position = "top",
-          scales = "free"
-        ) +
-        ggplot2::coord_flip() +
-        scale_x_reordered() +
-        ggplot2::labs(x = "word", y = attr(top, "method")) +
-        ggplot2::theme(
-          strip.text.x = ggplot2::element_text(
-            margin = ggplot2::margin(.5, 0, 3, 0)
-          )
-        )
-      p
-    },
+    "plot" = ,
     "data.frame" = {
-      params <- sentopicsmodel_params(x)
       labs <- create_labels(x, class, flat = FALSE)
       for (i in names(labs)) {
         top[[i]] <- factor(
@@ -200,7 +145,7 @@ top_words <- function(
       if (class == "LDA") {
         top$sentiment <- NULL
       }
-      top
+      if (output == "plot") plot(top) else top
     }
   )
 }
@@ -293,7 +238,8 @@ top_words_dt <- function(
 
 #' @rdname top_words
 #' @export
-#' @examples
+#' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
+#' plot(words)
 #' plot_top_words(model)
 #' plot_top_words(model, subset = topic %in% 1:2)
 #'

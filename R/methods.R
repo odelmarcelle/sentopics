@@ -499,6 +499,55 @@ plot.multi_chains <- function(
   invisible(coord)
 }
 
+#' @rdname top_words
+#' @param ... Unused.
+#' @export
+plot.top_words <- function(x, ...) {
+  word <- value <- overall <- label <- NULL
+  if (!requireNamespace("ggplot2", quietly = TRUE)) {
+    stop("Install ggplot2 to plot top words.", call. = FALSE)
+  }
+  if (!nrow(x)) stop("No top words to plot.", call. = FALSE)
+
+  method <- attr(x, "method")
+  groups <- intersect(names(x), c("topic", "sentiment", "L1", "L2"))
+  top <- as.data.frame(x)
+  top$outer <- x[[groups[1L]]]
+  if (length(groups) == 1L) {
+    top$label <- top$outer
+  } else {
+    top$label <- interaction(top$outer, x[[groups[2L]]], sep = "_", lex.order = TRUE)
+  }
+  ggplot2::ggplot(
+    top,
+    ggplot2::aes(reorder_within(word, value, label), value, fill = outer)
+  ) +
+    {
+      if (method == "frequency") {
+        ggplot2::geom_col(
+          ggplot2::aes(y = overall),
+          show.legend = FALSE,
+          fill = "grey",
+          alpha = .8
+        )
+      }
+    } +
+    ggplot2::geom_col(show.legend = FALSE) +
+    ggplot2::facet_wrap(
+      . ~ label,
+      strip.position = "top",
+      scales = "free"
+    ) +
+    ggplot2::coord_flip() +
+    scale_x_reordered() +
+    ggplot2::labs(x = "word", y = method) +
+    ggplot2::theme(
+      strip.text.x = ggplot2::element_text(
+        margin = ggplot2::margin(.5, 0, 3, 0)
+      )
+    )
+}
+
 # fit --------------------------------------------------------------------
 
 # Only sentiment is mutable by reference. Keep its columns in a small R object

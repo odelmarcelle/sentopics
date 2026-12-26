@@ -1,5 +1,8 @@
 # sentopics 1.1.1 (unreleased)
 
+* Add a `plot()` method for `top_words` objects. It displays the selected
+  words and scores by topic and sentiment without recomputing the rankings.
+
 * Add `summary()` methods for models and multiple chains.
   Model summaries show corpus and model dimensions, priors and, after fitting,
   the collapsed joint log-likelihood and leading words. Chain summaries show

@@ -835,7 +835,7 @@ LDAvis <- function(x, ...) {
 #' @rdname sentopics-conversions
 #' @keywords internal
 #'
-#' @title Internal conversions between **sentopics** models.
+#' @title Internal conversions between **sentopics** models
 #'
 #' @param x A **sentopics** model
 #'

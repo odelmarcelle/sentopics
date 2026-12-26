@@ -4,7 +4,7 @@
 \alias{rJST}
 \alias{rJST.default}
 \alias{rJST.LDA}
-\title{Create a Reverse Joint Sentiment/Topic model}
+\title{Create a reverse joint sentiment/topic model}
 \usage{
 rJST(x, ...)
 

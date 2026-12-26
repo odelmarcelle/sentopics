@@ -2,7 +2,7 @@
 % Please edit documentation in R/models.R
 \name{LDA}
 \alias{LDA}
-\title{Create a Latent Dirichlet Allocation model}
+\title{Create a latent Dirichlet allocation model}
 \usage{
 LDA(x, K = 5, alpha = 1, beta = 0.01)
 }

@@ -5,7 +5,7 @@
 \alias{as.sentopicsmodel}
 \alias{as.rJST}
 \alias{as.JST}
-\title{Internal conversions between \strong{sentopics} models.}
+\title{Internal conversions between \strong{sentopics} models}
 \usage{
 as.sentopicsmodel(x)
 
@@ -20,7 +20,7 @@ as.JST(x)
 A \strong{sentopics} model of the relevant class
 }
 \description{
-Internal conversions between \strong{sentopics} models.
+Internal conversions between \strong{sentopics} models
 }
 \details{
 These helpers rename the internal layers for the corresponding

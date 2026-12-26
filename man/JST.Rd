@@ -2,7 +2,7 @@
 % Please edit documentation in R/models.R
 \name{JST}
 \alias{JST}
-\title{Create a Joint Sentiment/Topic model}
+\title{Create a joint sentiment/topic model}
 \usage{
 JST(
   x,

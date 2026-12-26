@@ -1,4 +1,4 @@
-#' Create a Latent Dirichlet Allocation model
+#' Create a latent Dirichlet allocation model
 #'
 #' @description This function initialize a Latent Dirichlet Allocation model.
 #'
@@ -30,7 +30,7 @@ LDA <- function(x, K = 5, alpha = 1, beta = 0.01) {
   ))
 }
 
-#' Create a Reverse Joint Sentiment/Topic model
+#' Create a reverse joint sentiment/topic model
 #'
 #' @description This function initialize a Reverse Joint Sentiment/Topic model.
 #'
@@ -212,7 +212,7 @@ rJST.LDA <- function(x, lexicon = NULL, S = 3, gamma = 5, ...) {
   as.rJST(x)
 }
 
-#' Create a Joint Sentiment/Topic model
+#' Create a joint sentiment/topic model
 #'
 #' @description This function initialize a Joint Sentiment/Topic model.
 #'

@@ -99,7 +99,7 @@ lda <- fit(lda, 100)
 # creating a rJST model out of it
 rjst <- rJST(lda, lexicon = LoughranMcDonald)
 # topic proportions remain identical
-identical(lda$theta, rjst$theta)
+identical(coef(lda)$theta, coef(rjst)$theta)
 # model should be iterated to estimate sentiment proportions
 rjst <- fit(rjst, 100)}
 }

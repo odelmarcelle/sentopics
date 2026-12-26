@@ -111,17 +111,17 @@ rJST model.
 \donttest{# sentiment from an external source can be added to the model
 lda <- LDA(ECB_press_conferences_tokens)
 scores <- compute_PicaultRenault_scores(ECB_press_conferences)
-sentopics_sentiment(lda) <- scores[names(lda$tokens), "EC"]
+sentopics_sentiment(lda) <- scores[names(tokens(lda)), "EC"]
 
 # using the helper function extracts the stored sentiment
 sentopics_sentiment(lda)
 
-# internally, the sentiment is stored in the docvars of the tokens
-docvars(lda$tokens, ".sentiment")
+# sentiment is also available as a document variable
+docvars(lda, ".sentiment")
 
 # sentiment can be removed or modified by the assignment operator
 sentopics_sentiment(lda) <- NULL
-sentopics_sentiment(lda) <- scores[names(lda$tokens), "EC"]
+sentopics_sentiment(lda) <- scores[names(tokens(lda)), "EC"]
 
 # for JST models, sentiment can be computed from the output of the model
 jst <- JST(ECB_press_conferences_tokens, lexicon = LoughranMcDonald)

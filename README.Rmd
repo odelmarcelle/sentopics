@@ -54,11 +54,11 @@ lda <- fit(lda, 100)
 lda
 ```
 
-There are various way to extract results from the model: it is either possible to directly access the estimated mixtures from the `lda` object or to use some helper functions.
+Use `coef()` to extract the estimated distributions. For LDA, `theta` gives the topic probabilities for each document and `phi` gives the word probabilities for each topic.
 
 ```{r paged.print=FALSE}
 # The document-topic distributions
-head(lda$theta) 
+head(coef(lda)$theta)
 # The document-topic in a 'long' format & optionally with meta-data
 head(melt(lda, include_docvars = FALSE))
 # The most probable words per topic
@@ -75,9 +75,12 @@ plotly::layout(plot(lda), width = 500, height = 500)
 
 
 
-After properly incorporating date and sentiment metadata data (if they are not already present in the `tokens` input), time series functions allows to study the evolution of topic proportions and related sentiment.
+The ECB tokens include dates but no sentiment scores. Use the Picault–Renault lexicon to score each paragraph for economic conditions (`EC`), then match the scores to the fitted model by document ID. The scores are normalized by press conference, so individual paragraph scores can fall outside the range −1 to 1.
 
 ```{r series, message=FALSE, out.width="100%"}
+scores <- compute_PicaultRenault_scores(ECB_press_conferences)
+sentopics_sentiment(lda) <- scores[names(tokens(lda)), "EC"]
+
 head(sentopics_date(lda), 2)
 head(sentopics_sentiment(lda), 2)
 head(proportion_topics(lda, period = "month"), 2)

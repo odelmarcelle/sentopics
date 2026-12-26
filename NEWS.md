@@ -10,6 +10,9 @@
 
 ### Other changes
 
+* Add a `tokens()` method for topic models to extract the tokens stored
+  after preprocessing or import, together with their document variables.
+
 * Fix `docvars()` for topic models so that it returns only the requested
   document variable when `field` is supplied.
 

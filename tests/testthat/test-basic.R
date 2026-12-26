@@ -23,6 +23,23 @@ test_that("docvars returns all document variables or the requested field", {
   expect_identical(docvars(sentopicsmodel, field = ".date"), docvars(toks, ".date"))
 })
 
+test_that("tokens returns the stored tokens and forwards processing options", {
+  for (model in list(sentopicsmodel, LDA(toks), JST(toks), rJST(toks))) {
+    expect_identical(quanteda::tokens(model), model$tokens)
+  }
+  expect_identical(
+    tokens(sentopicsmodel, include_docvars = FALSE),
+    tokens(sentopicsmodel$tokens, include_docvars = FALSE)
+  )
+})
+
+test_that("tokens preserves lexicon compounds when initializing a new model", {
+  input <- tokens(c(d1 = "not good for growth", d2 = "good outlook"))
+  jst <- JST(input, lexicon = LoughranMcDonald)
+  expect_true("#NEGATOR#__good" %in% tokens(jst)[[1]])
+  expect_identical(tokens(LDA(tokens(jst))), tokens(jst))
+})
+
 test_that("refit with zero iterations reinitializes the model", {
   expect_silent(res <- refit(sentopicsmodel, iterations = 0, seed = 42))
   expect_equal(res$it, 0)

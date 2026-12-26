@@ -1540,3 +1540,26 @@ docvars.sentopicsmodel <- function(x, field = NULL) {
 #' @importFrom quanteda tokens
 #' @export
 quanteda::tokens
+
+#' Extract tokens from a sentopics model
+#'
+#' Extract the tokens stored in the model, including any transformations
+#' performed during initialization or import.
+#'
+#' @param x An [LDA()], [JST()], [rJST()] or [sentopicsmodel()] object.
+#' @param ... Additional arguments passed to [quanteda::tokens()] to process
+#'   the stored tokens.
+#'
+#' @return A [quanteda::tokens] object. By default, the token order and
+#'   document variables are preserved.
+#' @export
+#' @examples
+#' jst <- JST(ECB_press_conferences_tokens[1:10], lexicon = LoughranMcDonald)
+#' tokens(jst)
+#' lda <- LDA(tokens(jst))
+tokens.sentopicsmodel <- function(x, ...) {
+  if (...length() == 0L) {
+    return(x$tokens)
+  }
+  quanteda::tokens(x$tokens, ...)
+}

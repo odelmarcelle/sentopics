@@ -35,7 +35,7 @@ sentopics_labels(lda)
 
 # to change labels, a named list must be provided
 sentopics_labels(lda) <- list(
- topic = paste0("superTopic", 1:lda$K)
+  topic = paste0("superTopic", seq_len(summary(lda)$K))
 )
 sentopics_labels(lda)
 
@@ -46,7 +46,7 @@ sentopics_labels(lda)
 # also works for JST/rJST models
 jst <- JST(ECB_press_conferences_tokens)
 sentopics_labels(jst) <- list(
-  topic = paste0("superTopic", 1:jst$K),
+  topic = paste0("superTopic", seq_len(summary(jst)$K)),
   sentiment = c("negative", "neutral", "positive")
 )
 sentopics_labels(jst)

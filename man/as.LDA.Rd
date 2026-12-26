@@ -82,8 +82,8 @@ For a model already created by sentopics, \code{as.LDA()} is a structural
 conversion: it requires topics in the first layer and a single inner
 layer. It does not marginalize or refit sentiment layers. In particular,
 JST models and rJST models with multiple sentiments are rejected. To
-estimate an LDA model from their documents, use \code{LDA(x$tokens)} followed
-by \code{fit()}. An existing LDA model is returned unchanged.
+estimate an LDA model from the same tokens, use \code{LDA(tokens(x))} followed
+by \code{\link[=fit.sentopicsmodel]{fit()}}. An existing LDA model is returned unchanged.
 }
 \examples{
 \donttest{

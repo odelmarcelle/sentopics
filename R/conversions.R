@@ -283,8 +283,8 @@ round_posterior_counts <- function(
 #'   conversion: it requires topics in the first layer and a single inner
 #'   layer. It does not marginalize or refit sentiment layers. In particular,
 #'   JST models and rJST models with multiple sentiments are rejected. To
-#'   estimate an LDA model from their documents, use `LDA(x$tokens)` followed
-#'   by `fit()`. An existing LDA model is returned unchanged.
+#'   estimate an LDA model from the same tokens, use `LDA(tokens(x))` followed
+#'   by [`fit()`][fit.sentopicsmodel]. An existing LDA model is returned unchanged.
 #'
 #' @return A S3 list of class `LDA`, as if it was created and estimated using
 #'   [LDA()] and \code{\link[=fit.sentopicsmodel]{fit()}}.

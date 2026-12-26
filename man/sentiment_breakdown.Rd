@@ -85,7 +85,7 @@ averaged to compute the breakdown of the sentiment time series.
 \donttest{lda <- LDA(ECB_press_conferences_tokens)
 lda <- fit(lda, 100)
 scores <- compute_PicaultRenault_scores(ECB_press_conferences)
-sentopics_sentiment(lda) <- scores[names(lda$tokens), "EC"]
+sentopics_sentiment(lda) <- scores[names(tokens(lda)), "EC"]
 sentiment_breakdown(lda)
 
 # plot shortcut

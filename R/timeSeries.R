@@ -150,17 +150,17 @@ invalidate_model_sentiment <- function(x) {
 #' \donttest{# sentiment from an external source can be added to the model
 #' lda <- LDA(ECB_press_conferences_tokens)
 #' scores <- compute_PicaultRenault_scores(ECB_press_conferences)
-#' sentopics_sentiment(lda) <- scores[names(lda$tokens), "EC"]
+#' sentopics_sentiment(lda) <- scores[names(tokens(lda)), "EC"]
 #'
 #' # using the helper function extracts the stored sentiment
 #' sentopics_sentiment(lda)
 #'
-#' # internally, the sentiment is stored in the docvars of the tokens
-#' docvars(lda$tokens, ".sentiment")
+#' # sentiment is also available as a document variable
+#' docvars(lda, ".sentiment")
 #'
 #' # sentiment can be removed or modified by the assignment operator
 #' sentopics_sentiment(lda) <- NULL
-#' sentopics_sentiment(lda) <- scores[names(lda$tokens), "EC"]
+#' sentopics_sentiment(lda) <- scores[names(tokens(lda)), "EC"]
 #'
 #' # for JST models, sentiment can be computed from the output of the model
 #' jst <- JST(ECB_press_conferences_tokens, lexicon = LoughranMcDonald)
@@ -478,7 +478,7 @@ sentopics_date <- function(x, include_docvars = FALSE) {
 #'
 #' # to change labels, a named list must be provided
 #' sentopics_labels(lda) <- list(
-#'  topic = paste0("superTopic", 1:lda$K)
+#'   topic = paste0("superTopic", seq_len(summary(lda)$K))
 #' )
 #' sentopics_labels(lda)
 #'
@@ -489,7 +489,7 @@ sentopics_date <- function(x, include_docvars = FALSE) {
 #' # also works for JST/rJST models
 #' jst <- JST(ECB_press_conferences_tokens)
 #' sentopics_labels(jst) <- list(
-#'   topic = paste0("superTopic", 1:jst$K),
+#'   topic = paste0("superTopic", seq_len(summary(jst)$K)),
 #'   sentiment = c("negative", "neutral", "positive")
 #' )
 #' sentopics_labels(jst)
@@ -618,7 +618,7 @@ sentopics_labels <- function(x, flat = TRUE) {
 #' \donttest{
 #' lda <- LDA(ECB_press_conferences_tokens)
 #' scores <- compute_PicaultRenault_scores(ECB_press_conferences)
-#' sentopics_sentiment(lda) <- scores[names(lda$tokens), "EC"]
+#' sentopics_sentiment(lda) <- scores[names(tokens(lda)), "EC"]
 #' series <- sentiment_series(lda, period = "month")
 #'
 #' # JST and rJST models can use computed sentiment from the sentiment layer,
@@ -801,7 +801,7 @@ sentiment_series <- function(
 #' \donttest{lda <- LDA(ECB_press_conferences_tokens)
 #' lda <- fit(lda, 100)
 #' scores <- compute_PicaultRenault_scores(ECB_press_conferences)
-#' sentopics_sentiment(lda) <- scores[names(lda$tokens), "EC"]
+#' sentopics_sentiment(lda) <- scores[names(tokens(lda)), "EC"]
 #' sentiment_breakdown(lda)
 #'
 #' # plot shortcut
@@ -1205,7 +1205,7 @@ plot_sentiment_breakdown <- function(
 #' \donttest{lda <- LDA(ECB_press_conferences_tokens)
 #' lda <- fit(lda, 100)
 #' scores <- compute_PicaultRenault_scores(ECB_press_conferences)
-#' sentopics_sentiment(lda) <- scores[names(lda$tokens), "EC"]
+#' sentopics_sentiment(lda) <- scores[names(tokens(lda)), "EC"]
 #' sentiment_topics(lda)
 #'
 #' # plot shortcut

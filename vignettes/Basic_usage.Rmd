@@ -61,17 +61,18 @@ lda <- fit(lda, iterations = 100)
 lda
 ```
 
-Internally, the `lda` object is stored as a list and contains the model's parameters and outputs.
+Use `summary()` to inspect the corpus and model dimensions, priors, number of Gibbs iterations and leading words for each topic. The summary also reports the collapsed joint log-likelihood, which you can extract with `logLik()`.
 
 ```{r}
-str(lda, max.level = 1, give.attr = FALSE)
+summary(lda)
+logLik(lda)
 ```
-`tokens` is the initial tokens object used to create the model. `vocabulary` is a data.frame indexing the set of words. `K` is the number of topics. `alpha` is the hyperparameter of the document-topic mixtures. `beta` is the hyperparameter of the topic-word mixtures. `it` is the number of iterations of the model. `za` contains the topic assignments of each word of the corpus. `theta` are the estimated document-topic mixtures. `phi` are the estimated topic-word mixtures. `logLikelihood` is the log-likelihood of the model at each iteration.
 
-Estimated mixtures are easily accessible through the `$` operator. But the package also includes the `top_words()` function to extract the most probable words of each topic. `top_words()` includes three types of outputs: *long* `data.table`/`data-frame`, `matrix` or `ggplot` object (also accessible through the alias `plot_top_words()`).
+For an LDA model, `coef()` returns two matrices. Each row of `theta` gives the topic probabilities for one document. Each column of `phi` gives the word probabilities for one topic. Use `top_words()` to rank the words in each topic and display them as a table, matrix or plot.
 
 ```{r}
-head(lda$theta)
+head(coef(lda)$theta)
+head(coef(lda)$phi)
 top_words(lda, output = "matrix")
 ```
 
@@ -87,7 +88,7 @@ To ease the result analysis, we can rename the default topic labels using the `s
 sentopics_labels(lda) <- list(
   topic = c("Inflation", "Fiscal policy", "Governing council", "Financial sector", "Uncertainty")
 )
-head(lda$theta)
+head(coef(lda)$theta)
 plot_top_words(lda) + ggplot2::theme_grey(base_size = 9)
 ```
 

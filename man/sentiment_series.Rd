@@ -70,7 +70,7 @@ must remain unchanged.
 \donttest{
 lda <- LDA(ECB_press_conferences_tokens)
 scores <- compute_PicaultRenault_scores(ECB_press_conferences)
-sentopics_sentiment(lda) <- scores[names(lda$tokens), "EC"]
+sentopics_sentiment(lda) <- scores[names(tokens(lda)), "EC"]
 series <- sentiment_series(lda, period = "month")
 
 # JST and rJST models can use computed sentiment from the sentiment layer,

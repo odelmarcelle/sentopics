@@ -1,4 +1,14 @@
-# sentopics 1.1.1 (unreleased)
+# sentopics 1.2.0 (unreleased)
+
+### Breaking changes
+
+* **sentopics** no longer exports `reset()` to avoid a name conflict with
+  **future**. Use `refit(model, iterations = 0)` to reinitialize a model or
+  `refit(model, iterations = n)` to restart estimation for `n` iterations.
+  For compatibility, `future::reset(model)` reinitializes the model and
+  issues a deprecation warning.
+
+### Other changes
 
 * Fix `docvars()` for topic models so that it returns only the requested
   document variable when `field` is supplied.

@@ -606,6 +606,11 @@ restore_chain_core <- function(x, base, copy = FALSE) {
 #' @export
 generics::fit
 
+#' @importFrom generics refit
+#' @export
+#' @noRd
+generics::refit
+
 #' @name fit.sentopicsmodel
 #' @aliases grow
 #' @title Estimate a topic model
@@ -637,7 +642,7 @@ generics::fit
 #'   multiple processes. This requires the specification of a parallel strategy
 #'   using [future::plan()]. See the examples below.
 #'
-#' @seealso [LDA()], [JST()], [rJST()], [reset()]
+#' @seealso [LDA()], [JST()], [rJST()], [refit()]
 #'
 #' @section Chain metadata:
 #'   Tokens, non-sentiment document variables, vocabulary and fixed priors are
@@ -918,6 +923,60 @@ fit.sentopicsmodel <- function(
   }
 }
 
+#' Reinitialize and re-estimate a topic model
+#'
+#' @description This function is used to re-estimate a topic model from new
+#'   assignments of the latent variables. It retains the data and current
+#'   priors, discards the previous likelihood trace and resets the iteration
+#'   count to zero. The original model is unchanged.
+#'
+#' @aliases refit
+#' @inheritParams fit.sentopicsmodel
+#' @inherit fit.sentopicsmodel return
+#' @param object a model created with the [LDA()], [JST()], [rJST()] or
+#'   [sentopicsmodel()] function.
+#' @param iterations a finite nonnegative integer giving the number of Gibbs
+#'   iterations. Zero returns a reinitialized, unfitted model.
+#' @param nChains if set above 1, the model will be fitted multiple times
+#'   from various starting positions. Latent variables will be re-initialized
+#'   for each chain, even if `object` has been fitted before.
+#' @param seed for reproducibility, a seed can be provided. It controls both
+#'   the initial assignments and subsequent Gibbs sampling.
+#' @seealso [`fit()`][fit.sentopicsmodel] to continue estimation from the
+#'   current assignments.
+#' @examples
+#' model <- LDA(ECB_press_conferences_tokens[1:20], K = 3)
+#' model <- fit(model, iterations = 10)
+#' refit(model, iterations = 10, seed = 42)
+#' refit(model, iterations = 0, seed = 42)
+#' @export
+refit.sentopicsmodel <- function(
+  object,
+  iterations = 100,
+  nChains = 1,
+  displayProgress = TRUE,
+  computeLikelihood = TRUE,
+  seed = NULL,
+  ...
+) {
+  if (isTRUE(attr(object, "approx"))) {
+    stop("Not possible for approximated models")
+  }
+  # Seed once so initialization and sampling use the same random stream.
+  if (!is.null(seed)) {
+    set.seed(seed)
+  }
+  object <- reset(object)
+  fit(
+    object,
+    iterations = iterations,
+    nChains = nChains,
+    displayProgress = iterations > 0 && displayProgress,
+    computeLikelihood = computeLikelihood,
+    ...
+  )
+}
+
 #' @rdname fit.sentopicsmodel
 #' @export
 fit.multi_chains <- function(
@@ -1139,26 +1198,6 @@ grow.sentopicsmodel <- fit.sentopicsmodel
 #' @usage NULL
 grow.multi_chains <- fit.multi_chains
 
-#' Re-initialize a topic model
-#'
-#' @author Olivier Delmarcelle
-#'
-#' @description This function is used re-initialize  a topic model, as if it was
-#'   created from [LDA()], [JST()] or another model. The re-initialized model
-#'   retains its original parameter specification.
-#'
-#' @param object a model created from the [LDA()], [JST()] or [rJST()] function and
-#'   estimated with [fit()]
-#'
-#' @return a `sentopicsmodel` of the relevant model class, with the iteration count
-#'   reset to zero and re-initialized assignment of latent variables.
-#'
-#' @seealso [fit()]
-#' @export
-#' @examples
-#' model <- LDA(ECB_press_conferences_tokens)
-#' model <- fit(model, 10)
-#' reset(model)
 reset <- function(object) {
   ## Preserve the caller's assignments and cached metadata.
   object <- data.table::copy(object)
@@ -1167,7 +1206,7 @@ reset <- function(object) {
   class <- class(object)[1]
   object <- as.sentopicsmodel(object)
   object$it <- 0
-  object$logLikelihood <- NULL
+  object$logLikelihood <- empty_likelihood_trace(0)
   object$phi <- object$L2post <- object$L1post <- NULL
 
   base <- core(object) ## need to protect base$cleaned from gc
@@ -1181,6 +1220,15 @@ reset <- function(object) {
   fun(reorder_sentopicsmodel(object))
 }
 
+#' @noRd
+#' @exportS3Method NULL
+reset.sentopicsmodel <- function(x, ...) {
+  .Deprecated("refit", msg = paste(
+    "reset() is deprecated for sentopics models.",
+    "Use refit(model, iterations = 0) instead."
+  ))
+  refit(x, iterations = 0)
+}
 
 # logLik ------------------------------------------------------------------
 

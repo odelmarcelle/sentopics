@@ -94,5 +94,5 @@ fit(model, 10, nChains = 2)
 future::plan("sequential") # Shut down workers
 }
 \seealso{
-\code{\link[=LDA]{LDA()}}, \code{\link[=JST]{JST()}}, \code{\link[=rJST]{rJST()}}, \code{\link[=reset]{reset()}}
+\code{\link[=LDA]{LDA()}}, \code{\link[=JST]{JST()}}, \code{\link[=rJST]{rJST()}}, \code{\link[=refit]{refit()}}
 }

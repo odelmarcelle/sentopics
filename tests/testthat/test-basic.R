@@ -23,14 +23,57 @@ test_that("docvars returns all document variables or the requested field", {
   expect_identical(docvars(sentopicsmodel, field = ".date"), docvars(toks, ".date"))
 })
 
-test_that("reset works", {
-  res <- reset(sentopicsmodel)
+test_that("refit with zero iterations reinitializes the model", {
+  expect_silent(res <- refit(sentopicsmodel, iterations = 0, seed = 42))
   expect_equal(res$it, 0)
   expect_null(res$L1post)
   expect_null(res$L2post)
+  expect_null(res$phi)
   expect_false(isTRUE(all.equal(sentopicsmodel$za, res$za)))
-  expect_length(res$logLikelihood, 1)
-  refitted <- fit(res, 5, displayProgress = FALSE)
+  expect_length(res$logLikelihood, 0)
+  expect_identical(refit(sentopicsmodel, 0, seed = 42)$za, res$za)
+  expect_equal(fit(res, 5, displayProgress = FALSE)$it, 5)
+})
+
+test_that("future::reset reinitializes a model with a deprecation warning", {
+  skip_if_not_installed("future", "1.40.0")
+  expect_false("reset" %in% getNamespaceExports("sentopics"))
+  model <- fit(LDA(toks, K = 2), 3, displayProgress = FALSE)
+  expect_warning(
+    restarted <- future::reset(model),
+    "refit\\(model, iterations = 0\\)"
+  )
+  expect_equal(restarted$it, 0)
+  expect_equal(fit(restarted, 2, displayProgress = FALSE)$it, 2)
+  expect_equal(model$it, 3)
+})
+
+test_that("refit starts a new reproducible run for each model class", {
+  for (constructor in list(LDA, JST, rJST)) {
+    model <- fit(constructor(toks, K = 2), 5, displayProgress = FALSE)
+    original <- data.table::copy(model$za)
+    restarted <- refit(model, 3, seed = 42, displayProgress = FALSE)
+    expect_identical(class(restarted), class(model))
+    expect_equal(restarted$it, 3)
+    expect_length(restarted$logLikelihood, 3)
+    expect_identical(model$za, original)
+    initial <- refit(model, 0, seed = 42)
+    expect_identical(fit(initial, 3, displayProgress = FALSE)$za, restarted$za)
+  }
+})
+
+test_that("refit reinitializes every chain reproducibly", {
+  model <- fit(LDA(toks, K = 2), 3, displayProgress = FALSE)
+  chains <- refit(model, 0, nChains = 2, seed = 42)
+  repeated <- refit(model, 0, nChains = 2, seed = 42)
+  expect_s3_class(chains, "multi_chains")
+  expect_false(identical(chains[[1]]$za, chains[[2]]$za))
+  for (i in 1:2) {
+    expect_s3_class(chains[[i]], "LDA")
+    expect_equal(chains[[i]]$it, 0)
+    expect_false(identical(chains[[i]]$za, model$za))
+    expect_identical(chains[[i]]$za, repeated[[i]]$za)
+  }
 })
 
 test_that("print and plot methods work", {

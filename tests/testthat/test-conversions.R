@@ -44,6 +44,7 @@ test_that("from STM", {
   )
 
   expect_error(fit(lda), "Not possible for approximated")
+  expect_error(refit(lda), "Not possible for approximated")
   expect_error(merge_topics(lda, as.list(1:3)), "Not possible for approximated")
   expect_error(rJST(lda), "Not possible for approximated")
 

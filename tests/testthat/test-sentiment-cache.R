@@ -29,7 +29,7 @@ test_that("continued fits and resets invalidate only model-derived sentiment", {
     unchanged <- fit(model, 0, displayProgress = FALSE)
     expect_identical(unchanged$tokens$.sentiment, cached$.sentiment)
 
-    restarted <- reset(model)
+    restarted <- refit(model, iterations = 0)
     expect_null(restarted$tokens$.sentiment)
     restarted <- fit(restarted, 3, displayProgress = FALSE)
     actual <- suppressMessages(sentopics_sentiment(restarted))
@@ -43,6 +43,6 @@ test_that("continued fits and resets invalidate only model-derived sentiment", {
     sentopics_sentiment(model) <- external
     continued <- fit(model, 3, displayProgress = FALSE)
     expect_identical(continued$tokens$.sentiment, external)
-    expect_identical(reset(model)$tokens$.sentiment, external)
+    expect_identical(refit(model, iterations = 0)$tokens$.sentiment, external)
   }
 })

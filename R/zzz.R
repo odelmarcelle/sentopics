@@ -11,6 +11,17 @@
       # "LoughranMcDonald"
     ))
   }
+  # Older versions of future do not export reset().
+  register_reset <- function(...) {
+    if ("reset" %in% getNamespaceExports("future")) {
+      registerS3method(
+        "reset", "sentopicsmodel", reset.sentopicsmodel,
+        envir = asNamespace("future")
+      )
+    }
+  }
+  setHook(packageEvent("future", "onLoad"), register_reset)
+  if (isNamespaceLoaded("future")) register_reset()
   invisible()
 }
 

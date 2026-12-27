@@ -1323,11 +1323,10 @@ as.tokens.dfm <- function(
     # R CMD check
     feature <- frequency <- document <- NULL
 
-    vocab <- colnames(x)
-    docs <- rownames(x)
-    colnames(x) <- seq_len(ncol(x))
-    quanteda::docnames(x) <- seq_len(nrow(x))
-    tmp <- quanteda::convert(x, to = "tripletlist")
+    tmp <- x
+    colnames(tmp) <- seq_len(ncol(x))
+    quanteda::docnames(tmp) <- seq_len(nrow(x))
+    tmp <- quanteda::convert(tmp, to = "tripletlist")
     tmp <- lapply(tmp, as.integer)
     data.table::setDT(tmp)
 
@@ -1351,15 +1350,6 @@ as.tokens.dfm <- function(
     toks <- toks[order(document)]
 
     build_tokens <- get("build_tokens", envir = getNamespace("quanteda"))
-    make_docvars <- get("make_docvars", envir = getNamespace("quanteda"))
-
-    res <- build_tokens(
-      x = toks$toks,
-      types = vocab,
-      docvars = make_docvars(nrow(toks), docname = docs)
-    )
-
-    attr(res, "docvars") <- attr(x, "docvars")
-    res
+    build_tokens(x = toks$toks, types = colnames(x), docvars = attr(x, "docvars"))
   }
 }

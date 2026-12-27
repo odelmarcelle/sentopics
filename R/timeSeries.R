@@ -209,15 +209,7 @@ sentopics_sentiment <- function(
       )
     }
     if (include_docvars) {
-      res <- data.table(.id = names(x$tokens), docvars(x$tokens))
-      if (".sentiment_scaled" %in% names(docvars)) {
-        data.table::setcolorder(
-          res,
-          c(".id", ".sentiment", ".sentiment_scaled")
-        )
-      } else {
-        data.table::setcolorder(res, c(".id", ".sentiment"))
-      }
+      res <- docvars_with_id(x$tokens, c(".sentiment", ".sentiment_scaled"))
     } else {
       if (".sentiment_scaled" %in% names(docvars)) {
         res <-
@@ -335,7 +327,7 @@ sentopics_sentiment <- function(
   message("Sentiment computed and assigned internally")
 
   if (include_docvars) {
-    res <- cbind(res, docvars(x$tokens))
+    res <- docvars_with_id(x$tokens, ".sentiment")
   }
 
   res[]
@@ -422,8 +414,7 @@ sentopics_date <- function(x, include_docvars = FALSE) {
     )
   }
   if (include_docvars) {
-    res <- data.table(.id = names(x$tokens), docvars(x$tokens))
-    data.table::setcolorder(res, c(".id", ".date"))
+    res <- docvars_with_id(x$tokens, ".date")
   } else {
     res <- data.table(.id = names(x$tokens), .date = as.Date(docvars$`.date`))
   }

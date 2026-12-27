@@ -1390,10 +1390,12 @@ melt.sentopicsmodel <- function(data, ..., include_docvars = FALSE) {
   }
 
   if (include_docvars) {
-    docvars <- quanteda::docvars(data$tokens)
-    docvars$.id <- names(data$tokens)
-    mixtureStats <- merge(mixtureStats, docvars, sort = FALSE)
-    data.table::setcolorder(mixtureStats, c(colnames(mixtureStats)[2:4], ".id"))
+    columns <- names(mixtureStats)
+    vars <- docvars_with_id(data$tokens, reserved = columns)
+    if (ncol(vars) > 1L) {
+      mixtureStats <- merge(mixtureStats, vars, by = ".id", sort = FALSE)
+      data.table::setcolorder(mixtureStats, columns)
+    }
   }
   mixtureStats[]
 }
@@ -1606,6 +1608,15 @@ quanteda::docvars
 #' @export
 docvars.sentopicsmodel <- function(x, field = NULL) {
   quanteda::docvars(x$tokens, field = field)
+}
+
+docvars_with_id <- function(tokens, first = NULL, reserved = ".id") {
+  vars <- quanteda::docvars(tokens)
+  # Keep model column names intact and disambiguate only the returned docvars.
+  names(vars) <- make.unique(c(reserved, names(vars)))[-seq_along(reserved)]
+  res <- data.table(.id = names(tokens), vars)
+  data.table::setcolorder(res, intersect(c(".id", first), names(res)))
+  res
 }
 
 #' @importFrom quanteda tokens

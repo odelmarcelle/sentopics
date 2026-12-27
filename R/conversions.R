@@ -809,7 +809,7 @@ LDAvis <- function(x, ...) {
       paste0(mis, collapse = ", "),
       ".\n",
       "Install command: install.packages(",
-      paste0("'", mis, "'", collapse = ", "),
+      deparse(mis),
       ")"
     )
   }

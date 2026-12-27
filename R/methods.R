@@ -1,6 +1,6 @@
 # print -------------------------------------------------------------------
 
-sentopics_print_extend <- function(extended = FALSE) {
+sentopics_print_extend <- function(extended = FALSE, approximate = FALSE) {
   methods <- c("fit", "summary", "coef", "logLik", "melt", "top_words", "plot")
   explain <- c(
     "Estimate the model using Gibbs sampling",
@@ -11,8 +11,9 @@ sentopics_print_extend <- function(extended = FALSE) {
     "Return a data.table with the top words of each topic/sentiment",
     "Plot a sunburst chart representing the estimated mixtures"
   )
+  keep <- !approximate | !methods %in% c("fit", "logLik")
   cat("------------------Useful methods------------------\n")
-  cat(sprintf("%-10s:%s", methods, explain), sep = "\n")
+  cat(sprintf("%-10s:%s", methods[keep], explain[keep]), sep = "\n")
   if (!extended) {
     cat(
       "This message is displayed once per session, unless calling `print(x, extended = TRUE)`\n"
@@ -37,6 +38,7 @@ sentopics_print_extend <- function(extended = FALSE) {
 #'
 #' @export
 print.sentopicsmodel <- function(x, extended = FALSE, ...) {
+  approximate <- isTRUE(attr(x, "approx"))
   if (identical(attr(x, "reverse"), FALSE)) {
     topics <- x$L2
     sentiments <- x$L1
@@ -49,12 +51,12 @@ print.sentopicsmodel <- function(x, extended = FALSE, ...) {
     topics,
     "topics and",
     sentiments,
-    "sentiments. Currently fitted by",
+    if (approximate) "sentiments. Imported after" else "sentiments. Currently fitted by",
     x$it,
-    "Gibbs sampling iterations.\n"
+    if (approximate) "iterations.\n" else "Gibbs sampling iterations.\n"
   )
   if (getOption("sentopics_print_extended", TRUE) | extended) {
-    sentopics_print_extend(extended)
+    sentopics_print_extend(extended, approximate)
     options(sentopics_print_extended = FALSE)
   }
   ##TODO: add models paremeters? ex: # cat("Model parameters: alpha = ")
@@ -81,15 +83,16 @@ print.rJST <- function(x, extended = FALSE, ...) {
 #' @rdname print.sentopicsmodel
 #' @export
 print.LDA <- function(x, extended = FALSE, ...) {
+  approximate <- isTRUE(attr(x, "approx"))
   cat(
     "An LDA model with",
     x$K,
-    "topics. Currently fitted by",
+    if (approximate) "topics. Imported after" else "topics. Currently fitted by",
     x$it,
-    "Gibbs sampling iterations.\n"
+    if (approximate) "iterations.\n" else "Gibbs sampling iterations.\n"
   )
   if (getOption("sentopics_print_extended", TRUE) | extended) {
-    sentopics_print_extend(extended)
+    sentopics_print_extend(extended, approximate)
     options(sentopics_print_extended = FALSE)
   }
 }
@@ -337,7 +340,7 @@ plot.sentopicsmodel <- function(x, nWords = 15, layers = 3, sort = FALSE, ...) {
       paste0(mis, collapse = ", "),
       ".\n",
       "Install command: install.packages(",
-      paste0("'", mis, "'", collapse = ", "),
+      deparse(mis),
       ")"
     )
   }
@@ -863,7 +866,7 @@ fit.sentopicsmodel <- function(
         )
       } else {
         if (requireNamespace("future", quietly = TRUE)) {
-          if (!inherits(class(future::plan()), "sequential")) {
+          if (!inherits(future::plan(), "sequential")) {
             message(
               "It seems that a parallel setup is registered, but `future.apply` is not installed. Did you omit installing it? Proceeding sequential computation..."
             )
@@ -1105,7 +1108,7 @@ fit.multi_chains <- function(
       )
     } else {
       if (requireNamespace("future", quietly = TRUE)) {
-        if (!inherits(class(future::plan()), "sequential")) {
+        if (!inherits(future::plan(), "sequential")) {
           message(
             "It seems that a parallel setup is registered, but `future.apply` is not installed. Did you omit installing it? Proceeding sequential computation..."
           )

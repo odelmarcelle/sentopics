@@ -832,7 +832,8 @@ void model::updateAlpha() {
 
   if (discarded_update) {
     Rcpp::warning(
-      "Invalid alpha hyperparameter update discarded; retaining previous values."
+      "Invalid %s hyperparameter update discarded; retaining previous values.",
+      reverse ? "alpha" : "gamma"
     );
   }
 }
@@ -901,7 +902,8 @@ void model::updateGamma() {
 
   if (discarded_update) {
     Rcpp::warning(
-      "Invalid gamma hyperparameter update discarded; retaining previous values."
+      "Invalid %s hyperparameter update discarded; retaining previous values.",
+      reverse ? "gamma" : "alpha"
     );
   }
 }

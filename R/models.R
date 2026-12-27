@@ -340,15 +340,10 @@ sentopicsmodel <- function(
   check_model_count(L2, "L2", 1)
   check_model_count(L1cycle, "L1cycle")
   check_model_count(L2cycle, "L2cycle")
-  check_model_prior(
-    L1prior,
-    if (reverse) "alpha / L1prior" else "gamma / L1prior"
-  )
-  check_model_prior(
-    L2prior,
-    if (reverse) "gamma / L2prior" else "alpha / L2prior",
-    allow_zero = L2 == 1
-  )
+  L1_name <- if (reverse) "alpha / L1prior" else "gamma / L1prior"
+  L2_name <- if (reverse) "gamma / L2prior" else "alpha / L2prior"
+  check_model_prior(L1prior, L1_name)
+  check_model_prior(L2prior, L2_name, allow_zero = L2 == 1)
   check_model_prior(beta, "beta")
   if (length(beta) != 1L) {
     stop("`beta` must be a single prior value.", call. = FALSE)
@@ -400,8 +395,11 @@ sentopicsmodel <- function(
     L2prior <- matrix(rep(L2prior, times = L1), L1 * L2, 1)
   }
 
-  if (length(L1prior) != L1 | length(L2prior) != L1 * L2) {
-    stop("Incorrect prior dimension. Please check input alpha or gamma.")
+  if (length(L1prior) != L1) {
+    stop("Incorrect prior dimension for `", L1_name, "`.", call. = FALSE)
+  }
+  if (length(L2prior) != L1 * L2) {
+    stop("Incorrect prior dimension for `", L2_name, "`.", call. = FALSE)
   }
 
   ## set as matrix incoming vectors

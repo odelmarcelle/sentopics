@@ -32,7 +32,7 @@ get_ECB_speeches <- function(
     mis <- c("textcat")
   }
   if (clean_footnotes) {
-    mis <- c("stringr")
+    mis <- c(mis, "stringr")
   }
   if (compute_sentiment) {
     mis <- c(mis, "sentometrics")
@@ -48,7 +48,7 @@ get_ECB_speeches <- function(
       paste0(mis, collapse = ", "),
       ".\n",
       "Install command: install.packages(",
-      paste0("'", mis, "'", collapse = ", "),
+      deparse(mis),
       ")"
     )
   }

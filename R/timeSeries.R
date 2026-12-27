@@ -663,7 +663,7 @@ sentiment_series <- function(
       paste0(mis, collapse = ", "),
       ".\n",
       "Install command: install.packages(",
-      paste0("'", mis, "'", collapse = ", "),
+      deparse(mis),
       ")"
     )
   }
@@ -856,7 +856,7 @@ sentiment_breakdown <- function(
       paste0(mis, collapse = ", "),
       ".\n",
       "Install command: install.packages(",
-      paste0("'", mis, "'", collapse = ", "),
+      deparse(mis),
       ")"
     )
   }
@@ -1265,7 +1265,7 @@ sentiment_topics <- function(
       paste0(mis, collapse = ", "),
       ".\n",
       "Install command: install.packages(",
-      paste0("'", mis, "'", collapse = ", "),
+      deparse(mis),
       ")"
     )
   }
@@ -1610,7 +1610,7 @@ proportion_topics <- function(
       paste0(mis, collapse = ", "),
       ".\n",
       "Install command: install.packages(",
-      paste0("'", mis, "'", collapse = ", "),
+      deparse(mis),
       ")"
     )
   }
@@ -1683,7 +1683,7 @@ proportion_topics <- function(
     ))
   ) {
     stop(
-      "Computation of breakdown failed. Please contact the author of the package to report the issue."
+      "Computation of topic proportions failed. Please contact the author of the package to report the issue."
     )
   }
 

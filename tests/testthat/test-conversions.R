@@ -137,6 +137,12 @@ test_that("from topicmodels", {
   )
 
   LDA <- as.LDA(vem, docs = AssociatedPress)
+  for (model in list(LDA, as.sentopicsmodel(LDA))) {
+    output <- capture.output(print(model, extended = TRUE))
+    expect_match(output[1], "Imported")
+    expect_false(any(grepl("Gibbs|^fit |^logLik ", output)))
+    expect_true(any(grepl("^summary ", output)))
+  }
   expect_true(is.na(stats::logLik(LDA)))
   expect_error(token_assignments(LDA), "Token assignments are unavailable")
   s <- summary(LDA)

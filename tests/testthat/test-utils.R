@@ -54,6 +54,40 @@ test_that("as.tokens.dfm works", {
 })
 
 
+test_that("as.tokens.dfm matches documents by name and features literally", {
+  toks <- quanteda::as.tokens(list(
+    first = c("*", "word", "?"), second = c("a", "b", "c"), third = c("?", "x")
+  ))
+  toks$group <- 1:3
+  selected <- quanteda::dfm(toks)[c(3, 1), ]
+  expect_silent(restored <- as.tokens(selected, tokens = toks))
+  expect_identical(as.list(restored), as.list(toks[c(3, 1)]))
+  expect_identical(restored$group, c(3L, 1L))
+
+  literal <- selected[, c("*", "?")]
+  expect_identical(
+    as.list(as.tokens(literal, tokens = toks, padding = FALSE)),
+    list(third = "?", first = c("*", "?"))
+  )
+  expect_error(as.tokens(selected, tokens = toks[1:2]), "dfm documents")
+})
+
+test_that("as.tokens.dfm uses positions when document names are unavailable", {
+  toks <- quanteda::as.tokens(list(b = c("red", "blue"), a = "green"))
+  dfm <- quanteda::dfm(toks)
+  unnamed_dfm <- dfm
+  unnamed_toks <- toks
+  quanteda::docnames(unnamed_dfm) <- NULL
+  quanteda::docnames(unnamed_toks) <- NULL
+
+  expect_identical(as.list(as.tokens(unnamed_dfm, tokens = toks)), as.list(toks))
+  expect_identical(as.list(as.tokens(dfm, tokens = unnamed_toks)), as.list(toks))
+  expect_identical(as.list(as.tokens(unnamed_dfm, tokens = unnamed_toks)),
+    as.list(unnamed_toks))
+  expect_error(as.tokens(unnamed_dfm, tokens = toks[1]), "same number of documents")
+  expect_error(as.tokens(dfm[1, ], tokens = unnamed_toks), "same number of documents")
+})
+
 test_that("melt works", {
   toks <- ECB_press_conferences_tokens[1:10]
   model <- sentopicsmodel(toks)

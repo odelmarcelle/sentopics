@@ -245,6 +245,7 @@ round_posterior_counts <- function(
 #'   \pkg{seededlda} or \pkg{keyATM}.
 #' @param list the list containing an estimated model from \pkg{lda}.
 #' @param docs for some objects, the documents used to initialize the model.
+#'   For \pkg{topicmodels}, supply documents and terms in their original order.
 #' @param count_method how integer counts are reconstructed for \pkg{stm},
 #'   variational \pkg{topicmodels}, and \pkg{keyATM} models. `"heuristic"` (the
 #'   default) uses the original fast round-then-repair strategy with corrected
@@ -267,7 +268,8 @@ round_posterior_counts <- function(
 #'
 #'   Since models from the \pkg{lda} package are simply lists of outputs, the
 #'   function `as.LDA_lda()` is not related to the other methods and should be
-#'   applied directly on lists containing a model.
+#'   applied directly on lists containing a model. It uses the iteration count
+#'   from `log.likelihoods` when available and assumes one iteration otherwise.
 #'
 #'   With `count_method = "heuristic"`, any remaining count deficits are filled
 #'   using [stats::r2dtable()]. This follows R's current random state; use
@@ -409,7 +411,7 @@ as.LDA.STM <- function(
   tokens <- build_tokens(
     x = lapply(docs, function(doc) rep(doc[1, ], times = doc[2, ])),
     types = x$vocab,
-    docvars = make_docvars(length(docs))
+    docvars = make_docvars(length(docs), docname = names(docs))
   )
   stopifnot(isTRUE(all.equal(
     unname(lengths(cleanPadding(tokens))),
@@ -443,6 +445,21 @@ as.LDA.STM <- function(
 }
 
 
+topicmodels_dfm <- function(x, docs) {
+  dfm <- quanteda::as.dfm(docs)
+  if (nrow(dfm) != nrow(x@gamma) ||
+      (length(x@documents) &&
+       !identical(unname(rownames(dfm)), unname(x@documents)))) {
+    stop("Supply the same documents in the order used to fit the model.")
+  }
+  if (ncol(dfm) != ncol(x@beta) ||
+      (length(x@terms) &&
+       !identical(unname(colnames(dfm)), unname(x@terms)))) {
+    stop("Supply the same terms in the order used to fit the model.")
+  }
+  dfm
+}
+
 #' @rdname as.LDA
 #' @export
 as.LDA.LDA_Gibbs <- function(x, docs, ...) {
@@ -451,7 +468,7 @@ as.LDA.LDA_Gibbs <- function(x, docs, ...) {
   beta <- x@beta
   beta[] <- x@control@delta
 
-  tokens <- quanteda::as.tokens(quanteda::as.dfm(docs))
+  tokens <- quanteda::as.tokens(topicmodels_dfm(x, docs))
   vocabulary <- makeVocabulary(tokens, NULL, 1L)
 
   za <- split(
@@ -494,7 +511,7 @@ as.LDA.LDA_VEM <- function(
   alpha <- x@alpha
   alpha <- rep(alpha, K)
 
-  dfm <- quanteda::as.dfm(docs)
+  dfm <- topicmodels_dfm(x, docs)
   tokens <- quanteda::as.tokens(dfm)
   dfm <- as.matrix(dfm)
   vocabulary <- makeVocabulary(tokens, NULL, 1L)
@@ -624,7 +641,7 @@ as.LDA_lda <- function(list, docs, alpha, eta) {
   tokens <- build_tokens(
     x = lapply(docs, function(doc) rep(doc[1, ] + 1L, times = doc[2, ])),
     types = colnames(zw),
-    docvars = make_docvars(length(docs))
+    docvars = make_docvars(length(docs), docname = names(docs))
   )
 
   stopifnot(isTRUE(all.equal(
@@ -635,7 +652,8 @@ as.LDA_lda <- function(list, docs, alpha, eta) {
   za <- mapply(
     function(doc, assignments) rep(assignments + 1L, times = doc[2, ]),
     docs,
-    list$assignments
+    list$assignments,
+    SIMPLIFY = FALSE
   )
 
   vocabulary <- makeVocabulary(tokens, NULL, 1L)
@@ -656,7 +674,7 @@ as.LDA_lda <- function(list, docs, alpha, eta) {
       K = K,
       alpha = as.matrix(rep(alpha, K)),
       beta = beta,
-      it = 1,
+      it = max(1L, ncol(list$log.likelihoods)),
       theta = t(zd),
       phi = t(zw),
       za = za,
@@ -685,9 +703,17 @@ as.LDA.keyATM_output <- function(
 
   check_unique_labels(colnames(x$theta), "topic")
 
-  alpha <- as.matrix(rep(utils::tail(x$values_iter$alpha_iter$alpha, 1), K))
+  alpha_iter <- x$values_iter$alpha_iter
+  alpha <- if (is.null(alpha_iter)) x$priors$alpha else alpha_iter$alpha
+  if (!is.null(alpha_iter$Iteration)) {
+    last <- alpha_iter$Iteration == max(alpha_iter$Iteration)
+    alpha <- alpha[last][order(alpha_iter$Topic[last])]
+  }
+  if (length(alpha) == 1L) alpha <- rep(alpha, K)
+  alpha <- as.matrix(alpha)
 
   tokens <- quanteda::as.tokens(docs$W_raw)
+  if (!is.null(docs$docnames)) quanteda::docnames(tokens) <- docs$docnames
   vocabulary <- makeVocabulary(tokens, NULL, 1L)
 
   # Align keyATM phi to the new vocabulary order
@@ -731,7 +757,7 @@ as.LDA.keyATM_output <- function(
   phi <- t(x$phi)
 
   ## adjust zw to integer
-  dfm <- quanteda::dfm(tokens)
+  dfm <- quanteda::dfm(tokens, tolower = FALSE)
   dfm <- dfm[, vocabulary$vocabulary$word] # Ensure correct order
   zw <- rebuild_zw_from_posterior2(zd, phi, beta)
   weights <- NULL
@@ -842,8 +868,9 @@ LDAvis <- function(x, ...) {
 #' @param x A **sentopics** model
 #'
 #' @return A **sentopics** model of the relevant class
-#' @details These helpers rename the internal layers for the corresponding
-#'   model structure; they do not estimate a different statistical model.
+#' @details These helpers rename the internal layers of a compatible model.
+#'   `as.JST()` requires sentiments in the first layer and `as.rJST()` requires
+#'   topics in the first layer. Neither function refits the model.
 #'   See [as.LDA()] for the restrictions on converting to a single topic layer.
 #' @export
 as.sentopicsmodel <- function(x) {
@@ -874,13 +901,7 @@ as.sentopicsmodel_defaults <- function(x) {
     x$L2cycle <- 0
   }
   if (is.null(x$logLikelihood)) {
-    logLikelihood <- 0
-    attr(logLikelihood, "components") <- list(
-      logLikelihoodW = 0,
-      logLikelihoodL1 = 0,
-      logLikelihoodL2 = 0
-    )
-    x$logLikelihood <- logLikelihood
+    x$logLikelihood <- empty_likelihood_trace(x$it)
   }
   x
 }
@@ -1069,7 +1090,7 @@ as.LDA.sentopicsmodel <- function(x, ...) {
   }
   rename <- replace(rename, names(translate), translate)[rename]
   names(x) <- rename
-  # x$phi <- x$phi[,,] ## this drops unneeded sentiment dimension ### Need to account for labels..
+  attr(x, "labels")$L2 <- NULL
   x$S <- x$gamma <- x$pi <- x$alphaCycle <- x$gammaCycle <- x$logLikelihoodS <- NULL
   class(x) <- union("LDA", class(x))
   x
@@ -1086,6 +1107,23 @@ as.LDA.default <- function(x, ...) {
   stop("Unexpected object passed to as.LDA")
 }
 
+check_joint_layers <- function(x, reverse) {
+  if (inherits(x, "multi_chains")) x <- attr(x, "base")
+  if (!identical(attr(x, "reverse"), reverse)) {
+    if (reverse) {
+      stop("as.rJST() requires topics in the first layer.", call. = FALSE)
+    }
+    stop("as.JST() requires sentiments in the first layer.", call. = FALSE)
+  }
+}
+
+check_rJST_conversion <- function(x) {
+  if (isTRUE(attr(x, "approx"))) {
+    stop("Not possible for approximated models", call. = FALSE)
+  }
+  check_rJST_topic_labels(attr(x, "labels")$L1)
+}
+
 #' @rdname sentopics-conversions
 #' @export
 as.rJST <- function(x) {
@@ -1093,6 +1131,10 @@ as.rJST <- function(x) {
 }
 #' @export
 as.rJST.sentopicsmodel <- function(x) {
+  if (inherits(x, "rJST")) return(x)
+  check_joint_layers(x, TRUE)
+  check_rJST_conversion(x)
+  x <- as.sentopicsmodel(x)
   rename <- stats::setNames(names(x), names(x))
   translate <- stats::setNames(
     c(
@@ -1144,9 +1186,8 @@ as.rJST.sentopicsmodel <- function(x) {
 }
 #' @export
 as.rJST.multi_chains <- function(x) {
-  # atrs <- attributes(x)
-  # x <- lapply(unclass(x), as.rJST)
-  # attributes(x) <- atrs
+  check_joint_layers(x, TRUE)
+  for (chain in unclass(x)) check_rJST_conversion(chain)
   attr(x, "containedClass") <- "rJST"
   x
 }
@@ -1162,6 +1203,8 @@ as.JST <- function(x) {
 }
 #' @export
 as.JST.sentopicsmodel <- function(x) {
+  if (inherits(x, "JST")) return(x)
+  check_joint_layers(x, FALSE)
   rename <- stats::setNames(names(x), names(x))
   translate <- stats::setNames(
     c(
@@ -1213,19 +1256,7 @@ as.JST.sentopicsmodel <- function(x) {
 }
 #' @export
 as.JST.multi_chains <- function(x) {
-  # atrs <- attributes(x)
-  # x <- lapply(unclass(x), as.JST)
-
-  # ## rename base in attributes
-  # rename <- stats::setNames(names(atrs$base), names(atrs$base))
-  # translate <- stats::setNames(
-  #   c("S", "K", "gamma", "alpha", "pi", "theta", "gammaCycle", "alphaCycle", "logLikelihoodS", "logLikelihoodK"),
-  #   c("L1", "L2", "L1prior", "L2prior", "L1post", "L2post", "L1cycle", "L2cycle", "logLikelihoodL1", "logLikelihoodL2")
-  # )
-  # rename <- replace(rename, names(translate), translate)[rename]
-  # names(atrs$base) <- rename
-
-  # attributes(x) <- atrs
+  check_joint_layers(x, FALSE)
   attr(x, "containedClass") <- "JST"
   x
 }
@@ -1245,8 +1276,10 @@ quanteda::as.tokens
 #' @param x [quanteda::dfm] to be coerced
 #' @param concatenator only used for consistency with the generic
 #' @param tokens optionally, the tokens from which the dfm was created.
-#'   Providing the initial tokens will ensure that the word order will be
-#'   respected in the coerced object.
+#'   Documents are matched by name and returned in the row order of `x`.
+#'   If either input lacks document names, both must have the same number of
+#'   documents in the same order. Feature names are matched literally,
+#'   preserving the original word order.
 #' @param ignore_list a character vector of words that should not be removed
 #'   from the initial tokens object. Useful to avoid removing some lexicon word
 #'   following the usage of [quanteda::dfm_trim()].
@@ -1281,12 +1314,31 @@ as.tokens.dfm <- function(
   ...
 ) {
   if (!is.null(tokens)) {
+    docs <- quanteda::docnames(x)
+    ids <- quanteda::docnames(tokens)
+    named_dfm <- any(!is.na(docs) & nzchar(docs))
+    named_tokens <- any(!is.na(ids) & nzchar(ids))
+    if (nrow(x) > 0L && (!named_dfm || !named_tokens)) {
+      if (nrow(x) != quanteda::ndoc(tokens)) {
+        stop(
+          "Without document names, the dfm and tokens must have the same number of documents.",
+          call. = FALSE
+        )
+      }
+      if (named_dfm) quanteda::docnames(tokens) <- docs
+    } else if (!identical(docs, ids)) {
+      idx <- match(docs, ids)
+      if (anyNA(idx)) {
+        stop("All dfm documents must be present in tokens.", call. = FALSE)
+      }
+      tokens <- tokens[idx]
+    }
     if (!is.null(ignore_list)) {
       keep <- c(dimnames(x)$features, ignore_list)
     } else {
       keep <- dimnames(x)$features
     }
-    ntypes <- length(dimnames(x)$features)
+    ntypes <- sum(quanteda::colSums(x) > 0)
     ## force removal of padding in the dfm object
     if (!padding) {
       keep <- setdiff(keep, "")
@@ -1296,6 +1348,7 @@ as.tokens.dfm <- function(
         tokens,
         keep,
         selection = "keep",
+        valuetype = "fixed",
         case_insensitive = case_insensitive,
         padding = padding
       )

@@ -20,8 +20,10 @@
 \item{concatenator}{only used for consistency with the generic}
 
 \item{tokens}{optionally, the tokens from which the dfm was created.
-Providing the initial tokens will ensure that the word order will be
-respected in the coerced object.}
+Documents are matched by name and returned in the row order of \code{x}.
+If either input lacks document names, both must have the same number of
+documents in the same order. Feature names are matched literally,
+preserving the original word order.}
 
 \item{ignore_list}{a character vector of words that should not be removed
 from the initial tokens object. Useful to avoid removing some lexicon word

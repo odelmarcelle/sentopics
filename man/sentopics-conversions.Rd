@@ -23,8 +23,9 @@ A \strong{sentopics} model of the relevant class
 Internal conversions between \strong{sentopics} models
 }
 \details{
-These helpers rename the internal layers for the corresponding
-model structure; they do not estimate a different statistical model.
+These helpers rename the internal layers of a compatible model.
+\code{as.JST()} requires sentiments in the first layer and \code{as.rJST()} requires
+topics in the first layer. Neither function refits the model.
 See \code{\link[=as.LDA]{as.LDA()}} for the restrictions on converting to a single topic layer.
 }
 \keyword{internal}

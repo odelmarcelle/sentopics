@@ -19,6 +19,8 @@
 
 ### Other changes
 
+* Improved conversion utilities
+
 * Compute `C_V` coherence using only the top words of each topic as context
   dimensions. This can change topic and chain rankings.
 

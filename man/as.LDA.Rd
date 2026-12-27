@@ -30,7 +30,8 @@ as.LDA_lda(list, docs, alpha, eta)
 
 \item{...}{arguments passed to other methods.}
 
-\item{docs}{for some objects, the documents used to initialize the model.}
+\item{docs}{for some objects, the documents used to initialize the model.
+For \pkg{topicmodels}, supply documents and terms in their original order.}
 
 \item{count_method}{how integer counts are reconstructed for \pkg{stm},
 variational \pkg{topicmodels}, and \pkg{keyATM} models. \code{"heuristic"} (the
@@ -67,7 +68,8 @@ includes \code{\link[=fit.sentopicsmodel]{fit()}}, \code{\link[=refit]{refit()}}
 
 Since models from the \pkg{lda} package are simply lists of outputs, the
 function \code{as.LDA_lda()} is not related to the other methods and should be
-applied directly on lists containing a model.
+applied directly on lists containing a model. It uses the iteration count
+from \code{log.likelihoods} when available and assumes one iteration otherwise.
 
 With \code{count_method = "heuristic"}, any remaining count deficits are filled
 using \code{\link[stats:r2dtable]{stats::r2dtable()}}. This follows R's current random state; use

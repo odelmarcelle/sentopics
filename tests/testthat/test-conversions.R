@@ -21,8 +21,10 @@ test_that("from STM", {
     max.em.its = 2
   )
 
+  names(out$documents) <- paste0("doc", seq_along(out$documents))
   lda <- as.LDA(stm, out$documents)
 
+  expect_identical(names(lda$tokens), names(out$documents))
   expect_true(check_integrity(lda))
   expect_silent(sentopics::top_words(lda))
 
@@ -75,6 +77,7 @@ test_that("from lda", {
 
   LDA <- as.LDA_lda(lda, cora.documents, alpha = .1, eta = .1)
 
+  expect_equal(LDA$it, 1)
   expect_equal(unname(lda$topics), rebuild_zw(as.sentopicsmodel(LDA)))
   expect_equal(unname(lda$document_sums), rebuild_zd(as.sentopicsmodel(LDA)))
   expect_equal(as.integer(token_assignments(LDA)$topic), unlist(LDA$za, use.names = FALSE))
@@ -96,6 +99,42 @@ test_that("from lda", {
   )
 })
 
+
+test_that("lda imports preserve equal-length documents and recorded iterations", {
+  skip_if_not_installed("lda")
+  docs <- list(b = rbind(0:2, 1L), a = rbind(2:0, 1L))
+  source <- lda::lda.collapsed.gibbs.sampler(
+    docs, 2, c("red", "green", "blue"), 5, .1, .1,
+    compute.log.likelihood = TRUE
+  )
+  model <- as.LDA_lda(source, docs, alpha = .1, eta = .1)
+  expect_identical(names(model$tokens), names(docs))
+  expect_equal(model$it, 5)
+  expect_equal(unlist(model$za, use.names = FALSE),
+    unlist(source$assignments, use.names = FALSE) + 1L)
+})
+
+test_that("topicmodels imports check document and term order", {
+  skip_if_not_installed("topicmodels")
+  docs <- rbind(b = c(3, 1, 0), a = c(0, 2, 3), c = c(1, 1, 1))
+  rownames(docs) <- stats::setNames(rownames(docs), 1:3)
+  colnames(docs) <- stats::setNames(c("red", "green", "blue"), 1:3)
+  gibbs <- topicmodels::LDA(docs, k = 2, method = "Gibbs",
+    control = list(iter = 3, burnin = 0, seed = 42))
+  vem <- topicmodels::LDA(docs, k = 2, control = list(seed = 42))
+  for (model in list(gibbs, vem)) {
+    expect_identical(names(as.LDA(model, docs)$tokens), unname(rownames(docs)))
+    expect_error(as.LDA(model, docs[3:1, ]), "same documents")
+    expect_error(as.LDA(model, docs[, 3:1]), "same terms")
+  }
+
+  imported <- as.LDA(gibbs, docs)
+  expect_length(imported$logLikelihood, gibbs@iter)
+  expect_true(all(is.na(imported$logLikelihood)))
+  chains <- fit(imported, 1, nChains = 2, seed = 42, displayProgress = FALSE)
+  scores <- chains_scores(chains, window = "boolean", nWords = 3)
+  expect_equal(scores$max_logLikelihood, scores$logLikelihood)
+})
 
 test_that("from topicmodels", {
   skip_if_not_installed("topicmodels")
@@ -138,6 +177,7 @@ test_that("from topicmodels", {
 
   LDA <- as.LDA(vem, docs = AssociatedPress)
   for (model in list(LDA, as.sentopicsmodel(LDA))) {
+    expect_error(as.rJST(model), "Not possible for approximated models")
     output <- capture.output(print(model, extended = TRUE))
     expect_match(output[1], "Imported")
     expect_false(any(grepl("Gibbs|^fit |^logLik ", output)))
@@ -236,7 +276,7 @@ test_that("from keyATM", {
   data(keyATM_data_bills)
   bills_keywords <- keyATM_data_bills$keywords
   bills_dfm <- keyATM_data_bills$doc_dfm # quanteda dfm object
-  keyATM_docs <- keyATM_read(bills_dfm)
+  keyATM_docs <- keyATM_read(bills_dfm, keep_docnames = TRUE)
 
   # keyATM Base
   out <- keyATM(
@@ -248,6 +288,9 @@ test_that("from keyATM", {
   )
   LDA <- as.LDA(out, keyATM_docs)
 
+  expect_identical(names(LDA$tokens), docnames(bills_dfm))
+  alpha <- out$values_iter$alpha_iter
+  expect_equal(c(LDA$alpha), alpha$alpha[alpha$Iteration == 20])
   expect_true(check_integrity(LDA))
   expect_silent(sentopics::top_words(LDA))
 

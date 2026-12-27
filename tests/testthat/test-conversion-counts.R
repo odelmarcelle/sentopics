@@ -441,17 +441,18 @@ test_that("keyATM conversion preserves topic, document and word counts", {
         byrow = TRUE,
         dimnames = list(NULL, c("first", "second", "third"))
       ),
-      values_iter = list(alpha_iter = list(alpha = .1)),
-      vocab = c("alpha", "beta"),
+      vocab = c("Alpha", "beta"),
       V = 2,
       phi = matrix(.5, nrow = 3, ncol = 2),
-      priors = list(beta = .01),
+      priors = list(alpha = c(.1, .2, .3), beta = .01),
       topic_counts = c(2, 0, 0),
       options = list(iterations = 1)
     ),
     class = "keyATM_output"
   )
-  model <- as.LDA(x, docs = list(W_raw = list("alpha", "beta")))
+  model <- as.LDA(x, docs = list(W_raw = list("Alpha", "beta")))
+  expect_identical(model$vocabulary$word, x$vocab)
+  expect_equal(c(model$alpha), x$priors$alpha)
   expect_identical(unname(model$zd), matrix(c(1L, 0L, 0L), nrow = 3, ncol = 2))
   expect_identical(unname(model$zw), unname(model$zd))
   expect_equal(unname(model$theta), unname(x$theta))

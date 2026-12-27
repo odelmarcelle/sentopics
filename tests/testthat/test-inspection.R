@@ -66,7 +66,7 @@ test_that("coef preserves the fitted distributions, dimension order and labels",
     x <- fit(model, 3, displayProgress = FALSE)
     sentopics_labels(x) <- list(topic = c("A", "B"))
     cf <- coef(x)
-    expect_identical(dimnames(cf$theta)$doc_id, names(toks))
+    expect_identical(dimnames(cf$theta)$.id, names(toks))
     expect_identical(dimnames(cf$phi)$topic, c("A", "B"))
     expect_identical(cf$theta, x$theta)
     expect_identical(cf$phi, x$phi)
@@ -74,6 +74,7 @@ test_that("coef preserves the fitted distributions, dimension order and labels",
       expect_named(cf, c("theta", "phi"))
     } else {
       expect_named(cf, c("theta", "phi", "pi"))
+      expect_identical(dimnames(cf$pi)$.id, names(toks))
       expect_identical(cf$pi, x$pi)
     }
   }

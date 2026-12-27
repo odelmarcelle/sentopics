@@ -48,6 +48,7 @@ sampling and \code{\link[=refit]{refit()}} to restart with new assignments.
 prior ranges, iteration count and, after fitting, the leading words.
 \item \code{\link[=tokens.sentopicsmodel]{tokens()}} extracts the tokens stored in the
 model. \code{\link[quanteda:docvars]{docvars()}} extracts their document variables.
+\item \code{\link[=token_assignments]{token_assignments()}} returns the current assignments for each token.
 \item \code{\link[=coef.sentopicsmodel]{coef()}} extracts the fitted probability
 distributions. \code{\link[=melt.sentopicsmodel]{melt()}} returns the estimated
 document mixtures in long format.

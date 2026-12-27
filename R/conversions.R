@@ -1054,9 +1054,8 @@ as.LDA.sentopicsmodel <- function(x, ...) {
   )
   # correct phi theta pi structure and names
   if (x$it > 0) {
-    # dimnames(x$theta) <- list(doc_id = names(x$tokens), topic = paste0("topic", 1:x$K))
     dimnames(x$L1post) <- list(
-      doc_id = names(x$tokens),
+      .id = names(x$tokens),
       topic = create_labels(x, "LDA", flat = FALSE)[["L1"]]
     )
     # Drop only the sentiment dimension, even for one word or one topic.
@@ -1122,13 +1121,13 @@ as.rJST.sentopicsmodel <- function(x) {
   # correct phi theta pi structure and names
   if (x$it > 0) {
     dimnames(x$L1post) <- list(
-      doc_id = names(x$tokens),
+      .id = names(x$tokens),
       topic = create_labels(x, "rJST", flat = FALSE)[["L1"]]
     )
     dimnames(x$L2post) <- list(
       sent = create_labels(x, "rJST", flat = FALSE)[["L2"]],
       topic = create_labels(x, "rJST", flat = FALSE)[["L1"]],
-      doc_id = names(x$tokens)
+      .id = names(x$tokens)
     )
     dimnames(x$phi) <- list(
       word = x$vocabulary$word,
@@ -1191,13 +1190,13 @@ as.JST.sentopicsmodel <- function(x) {
   # correct phi theta pi structure and names
   if (x$it > 0) {
     dimnames(x$L1post) <- list(
-      doc_id = names(x$tokens),
+      .id = names(x$tokens),
       sent = levels(x$vocabulary$lexicon)
     )
     dimnames(x$L2post) <- list(
       topic = create_labels(x, "JST", flat = FALSE)[["L2"]],
       sent = create_labels(x, "JST", flat = FALSE)[["L1"]],
-      doc_id = names(x$tokens)
+      .id = names(x$tokens)
     )
     dimnames(x$phi) <- list(
       word = x$vocabulary$word,

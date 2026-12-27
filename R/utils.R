@@ -1408,8 +1408,8 @@ create_labels <- function(x, class, flat = TRUE) {
   x <- as.sentopicsmodel(x)
   if (!is.null(attr(x, "labels"))) {
     res <- attr(x, "labels")
-    empty_lab <- !c("L1", "L2") %in% names(res)
-    empty_lab <- empty_lab & (unlist(x[c("L1", "L2")]) > 1)
+    layers <- if (class == "LDA") "L1" else c("L1", "L2")
+    empty_lab <- !layers %in% names(res)
     if (any(empty_lab)) {
       res2 <- switch(
         class,

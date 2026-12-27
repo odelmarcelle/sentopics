@@ -47,6 +47,7 @@ test_that("from STM", {
   expect_error(refit(lda), "Not possible for approximated")
   expect_error(merge_topics(lda, as.list(1:3)), "Not possible for approximated")
   expect_error(rJST(lda), "Not possible for approximated")
+  expect_error(token_assignments(lda), "Token assignments are unavailable")
 
   expect_silent(sentopics_sentiment(lda) <- rnorm(length(lda$tokens)))
   expect_error(
@@ -76,6 +77,7 @@ test_that("from lda", {
 
   expect_equal(unname(lda$topics), rebuild_zw(as.sentopicsmodel(LDA)))
   expect_equal(unname(lda$document_sums), rebuild_zd(as.sentopicsmodel(LDA)))
+  expect_equal(as.integer(token_assignments(LDA)$topic), unlist(LDA$za, use.names = FALSE))
   expect_equal(median(LDA$alpha), 0.1)
   expect_equal(median(LDA$beta), 0.1)
 
@@ -109,6 +111,7 @@ test_that("from topicmodels", {
 
   LDA <- as.LDA(lda, docs = AssociatedPress)
   expect_true(is.finite(stats::logLik(LDA)))
+  expect_equal(as.integer(token_assignments(LDA)$topic), lda@z)
   expect_output(print(summary(LDA)), "^Model: LDA")
 
   # check posterior
@@ -135,6 +138,7 @@ test_that("from topicmodels", {
 
   LDA <- as.LDA(vem, docs = AssociatedPress)
   expect_true(is.na(stats::logLik(LDA)))
+  expect_error(token_assignments(LDA), "Token assignments are unavailable")
   s <- summary(LDA)
   expect_true(s$approximate)
   expect_output(print(s), "^! This model was imported into sentopics")

@@ -461,6 +461,7 @@ roxygen_sentopicsmodel_return <- function(model) {
     "  prior ranges, iteration count and, after fitting, the leading words.",
     "* [`tokens()`][tokens.sentopicsmodel] extracts the tokens stored in the",
     "  model. [`docvars()`][quanteda::docvars] extracts their document variables.",
+    "* [token_assignments()] returns the current assignments for each token.",
     "* [`coef()`][coef.sentopicsmodel] extracts the fitted probability",
     "  distributions. [`melt()`][melt.sentopicsmodel] returns the estimated",
     "  document mixtures in long format.",

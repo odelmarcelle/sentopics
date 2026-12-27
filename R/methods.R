@@ -1396,6 +1396,73 @@ melt.sentopicsmodel <- function(data, ..., include_docvars = FALSE) {
 
 # Accessors ---------------------------------------------------------------
 
+#' Extract token assignments from a topic model
+#'
+#' @param x An [LDA()], [JST()], [rJST()] or [sentopicsmodel()] object.
+#'
+#' @return A [data.table::data.table] with one row per retained token, in
+#'   document and token order. Padding is omitted.
+#'
+#'   * `.id` is the document name and `.position` is the one-based index of
+#'     `word` within that document in `tokens(x)`. Padding leaves gaps in
+#'     the positions.
+#'   * `topic` gives the assigned topic. JST and rJST also include `sentiment`
+#'     for the assigned sentiment and `lexicon` for the category matched during
+#'     preprocessing (`NA` for unmatched words).
+#'   * For [sentopicsmodel()] objects, the assignments are labelled `L1` and
+#'     `L2` in layer order, followed by `lexicon`.
+#'
+#' @details The assignments are those of the current Gibbs sampler state.
+#'   Before fitting, these are the initial assignments. This function cannot
+#'   be used with models imported without token assignments, such as models
+#'   fitted with **stm** or with `method = "VEM"` in **topicmodels**.
+#'
+#' @seealso [`tokens()`][tokens.sentopicsmodel], [top_words()], [sentopics_labels()]
+#' @export
+#' @examples
+#' model <- rJST(ECB_press_conferences_tokens[1:10], K = 2,
+#'               lexicon = LoughranMcDonald)
+#' model <- fit(model, 5, seed = 42, displayProgress = FALSE)
+#' assignments <- token_assignments(model)
+#' head(assignments)
+#' assignments[sentiment != "neutral", mean(!is.na(lexicon))]
+token_assignments <- function(x) {
+  if (!inherits(x, "sentopicsmodel")) {
+    stop("Supply a single sentopics model.", call. = FALSE)
+  }
+  if (is.null(x$za)) {
+    stop("Token assignments are unavailable for this model.", call. = FALSE)
+  }
+
+  model <- class(x)[1L]
+  x <- as.sentopicsmodel(x)
+  labels <- create_labels(x, model, flat = FALSE)
+  toks <- unclass(x$tokens)
+  ids <- unlist(toks, use.names = FALSE)
+  keep <- ids > 0L
+  positions <- sequence(lengths(toks))[keep]
+  ids <- ids[keep]
+  docs <- rep(names(toks), lengths(x$za))
+  words <- x$vocabulary$word[ids]
+
+  # The second layer varies fastest within each first-layer category.
+  z <- unlist(x$za, use.names = FALSE) - 1L
+  first <- factor(z %/% x$L2 + 1L, levels = seq_len(x$L1), labels = labels$L1)
+  if (model == "LDA") {
+    return(data.table(.id = docs, .position = positions, word = words, topic = first))
+  }
+  second <- factor(z %% x$L2 + 1L, levels = seq_len(x$L2), labels = labels$L2)
+  out <- data.table(.id = docs, .position = positions, word = words,
+                    L1 = first, L2 = second, lexicon = x$vocabulary$lexicon[ids])
+  if (model == "JST") {
+    setnames(out, c("L1", "L2"), c("sentiment", "topic"))
+    setcolorder(out, c(".id", ".position", "word", "topic", "sentiment", "lexicon"))
+  } else if (model == "rJST") {
+    setnames(out, c("L1", "L2"), c("topic", "sentiment"))
+  }
+  out
+}
+
 fitted_distributions <- function(object, components) {
   if (object$it < 1) {
     stop("Estimate the model with fit() before extracting coefficients.", call. = FALSE)

@@ -2,6 +2,10 @@
 
 ### Breaking changes
 
+* Rename the document dimension from `doc_id` to `.id` in `theta` (LDA, JST
+  and rJST) and `pi` (JST and rJST). Use `dimnames(coef(model)$theta)$.id`
+  to retrieve the document names.
+
 * **sentopics** no longer exports `reset()` to avoid a name conflict with
   **future**. Use `refit(model, iterations = 0)` to reinitialize a model or
   `refit(model, iterations = n)` to restart estimation for `n` iterations.
@@ -9,6 +13,10 @@
   issues a deprecation warning.
 
 ### Other changes
+
+* Add `token_assignments()` to extract the topic assigned to each retained
+  token. For JST and rJST, it also reports the assigned sentiment and the
+  sentiment category matched in the lexicon.
 
 * Add a `tokens()` method for topic models to extract the tokens stored
   after preprocessing or import, together with their document variables.

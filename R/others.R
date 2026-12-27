@@ -514,7 +514,7 @@ compute_PicaultRenault_scores <- function(
   weight <- lapply(weight, stats::setNames, nm = colnames(dfm))
 
   weighted_dfms <- lapply(weight, function(w) {
-    quanteda::dfm_weight(dfm, weight = w)
+    quanteda::dfm_weight(dfm, weights = w)
   })
 
   MP <- quanteda::as.dfm(weighted_dfms$mp_rest - weighted_dfms$mp_acco)

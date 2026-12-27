@@ -169,7 +169,7 @@ void model::initBetaLex(double initBeta_) {
 
   for (uword w = 0; w < V; w++){
 
-    // provided lexicon is an R object containing values of either 0:L2 or NA
+    // Sentiment indices range from 0 to S - 1, where S is L2 for rJST and L1 for JST.
     // in the IntegerVector type, NA is stored as -2147483648, the smallest integer value
     // hence, NAs are identified by simply testing -2147483648
     // WARNING : any operation on the vector such as += 1 will break this behavior

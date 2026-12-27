@@ -184,4 +184,4 @@ test_that("hyperparameter update cycles update the correct priors", {
   expect_gt(max(abs(fitted_lda$L1prior - initial_lda$L1prior)), 0)
 })
 
-### TODO: add test for utils functions such as getTheta()
+### TODO: add test for utils functions such as computeTheta()

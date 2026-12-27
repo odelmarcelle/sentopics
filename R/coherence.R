@@ -114,15 +114,7 @@ C_NPMI <- function(
   window = 10,
   topics = 1:x$L1,
   sentiments = 1:x$L2,
-  top_method = c(
-    "probability",
-    "term-score",
-    "loglinear",
-    "inversed loglinear",
-    "topic-score",
-    "sentiment-score",
-    "loglinear excluding shared"
-  ),
+  top_method = c("probability", "frequency", "term-score", "FREX"),
   NPMIs = NULL
 ) {
   topic <- sentiment <- NULL # due to NSE notes in R CMD check
@@ -180,16 +172,7 @@ C_V <- function(
   window = 110,
   topics = 1:x$L1,
   sentiments = 1:x$L2,
-  top_method = c(
-    "probability",
-    "term-score",
-    "loglinear",
-    "inversed loglinear",
-    "topic-score",
-    "sentiment-score",
-    "loglinear excluding shared",
-    "topics"
-  ),
+  top_method = c("probability", "frequency", "term-score", "FREX"),
   NPMIs = NULL
 ) {
   topic <- sentiment <- NULL # due to NSE notes in R CMD check

@@ -8,7 +8,7 @@
 [![CRAN
 Version](https://www.r-pkg.org/badges/version/sentopics)](https://CRAN.R-project.org/package=sentopics)
 [![Codecov test
-coverage](https://codecov.io/gh/odelmarcelle/sentopics/branch/master/graph/badge.svg?token=V6M82L4ZCX)](https://app.codecov.io/gh/odelmarcelle/sentopics)
+coverage](https://codecov.io/gh/odelmarcelle/sentopics/graph/badge.svg)](https://app.codecov.io/gh/odelmarcelle/sentopics)
 [![R-CMD-check](https://github.com/odelmarcelle/sentopics/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/odelmarcelle/sentopics/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
@@ -95,7 +95,7 @@ head(melt(lda, include_docvars = FALSE))
 # 4: topic1    1_4 0.009708738
 # 5: topic1    1_5 0.008849558
 # 6: topic1    1_6 0.006993007
-# The most probable words per topic
+# The most frequent words per topic
 top_words(lda, output = "matrix") 
 #       topic1            topic2      topic3
 #  [1,] "price"           "euro_area" "inflation"
@@ -110,9 +110,8 @@ top_words(lda, output = "matrix")
 # [10,] "price_stability" "reform"    "press"
 ```
 
-Two visualization are also implemented: `plot_top_words()` display the
-most probable words and `plot()` summarize the topic proportions and
-their top words.
+`plot_top_words()` displays the most frequent words per topic. `plot()`
+shows topic proportions and the most probable words for each topic.
 
 ``` r
 plot(lda)

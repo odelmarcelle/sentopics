@@ -156,7 +156,7 @@ top_words_dt <- function(
   w = .5
 ) {
   ## CMD check
-  word <- value <- prob <- tprob <- sprob <- exclusivity <- NULL
+  word <- value <- exclusivity <- NULL
   phiStats <- x$phi
   # Removing dimnames in order to have topic and sentiment number only in the next table
   dimnames(phiStats)[2:3] <- list(NULL, NULL)
@@ -211,18 +211,6 @@ top_words_dt <- function(
           ),
           by = c("L1", "L2")
         ]
-    },
-    "topics" = {
-      ## TODO: to update?
-      #### disregard sentiments and compute probability mass for each L1
-      tmp <- melt(x)[,
-        list(prob = mean(prob), tprob = mean(tprob)),
-        by = list(L1, L2)
-      ]
-      tmp[, sprob := prob / tprob]
-      phiStats <- phiStats[tmp, on = c("L1", "L2")][, value := value * sprob]
-      phiStats <- phiStats[, list(value = sum(value)), by = list(word, L1)]
-      phiStats[, L2 := 1L]
     }
   )
   top_words <- phiStats[

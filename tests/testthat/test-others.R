@@ -1,4 +1,4 @@
-test_that("get_ECB_conferences works", {
+test_that("get_ECB_press_conferences works", {
   skip_on_cran()
   skip_if_offline("www.ecb.europa.eu")
   res <- get_ECB_press_conferences(years = 1998)

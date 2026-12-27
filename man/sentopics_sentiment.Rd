@@ -100,11 +100,11 @@ Computing model-derived sentiment caches \code{.sentiment} and, for rJST,
 value. Calls that reuse the cache do not recompute it. The cache belongs to
 that model or chain. \code{\link[=sentiment_series]{sentiment_series()}} may also cache scaled values.
 
-Raw document sentiment must be complete, including when it was added through
-\code{docvars()}. Missing raw values are rejected when read as well as by the
-replacement function. Use the replacement function to validate external
-sentiment; \code{override = TRUE} can recompute sentiment for a fitted JST or
-rJST model.
+Use \code{quanteda::docvars(x, ".sentiment") <- value} on input tokens or a dfm,
+or \code{sentopics_sentiment(x) <- value} on an existing model. Missing raw
+values are rejected when read as well as by the replacement function.
+Use \code{override = TRUE} to recompute sentiment for a fitted JST or rJST model
+with both \code{positive} and \code{negative} sentiment categories.
 }
 
 \examples{

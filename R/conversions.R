@@ -287,8 +287,9 @@ round_posterior_counts <- function(
 #'   estimate an LDA model from the same tokens, use `LDA(tokens(x))` followed
 #'   by [`fit()`][fit.sentopicsmodel]. An existing LDA model is returned unchanged.
 #'
-#' @return A S3 list of class `LDA`, as if it was created and estimated using
-#'   [LDA()] and \code{\link[=fit.sentopicsmodel]{fit()}}.
+#' @return An S3 list of class `LDA`, as if it was created and estimated using
+#'   [LDA()] and \code{\link[=fit.sentopicsmodel]{fit()}}. For a `multi_chains`
+#'   input, the result is a `multi_chains` object containing `LDA` models.
 #'
 #' @rdname as.LDA
 #' @export

@@ -20,7 +20,7 @@ knitr::opts_chunk$set(
 
 <!-- badges: start -->
 [![CRAN Version](https://www.r-pkg.org/badges/version/sentopics)](https://CRAN.R-project.org/package=sentopics)
-[![Codecov test coverage](https://codecov.io/gh/odelmarcelle/sentopics/branch/master/graph/badge.svg?token=V6M82L4ZCX)](https://app.codecov.io/gh/odelmarcelle/sentopics)
+[![Codecov test coverage](https://codecov.io/gh/odelmarcelle/sentopics/graph/badge.svg)](https://app.codecov.io/gh/odelmarcelle/sentopics)
 [![R-CMD-check](https://github.com/odelmarcelle/sentopics/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/odelmarcelle/sentopics/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
@@ -61,19 +61,15 @@ Use `coef()` to extract the estimated distributions. For LDA, `theta` gives the 
 head(coef(lda)$theta)
 # The document-topic in a 'long' format & optionally with meta-data
 head(melt(lda, include_docvars = FALSE))
-# The most probable words per topic
+# The most frequent words per topic
 top_words(lda, output = "matrix") 
 ```
 
-Two visualization are also implemented: `plot_top_words()` display the most probable words and `plot()` summarize the topic proportions and their top words.
-```{r plot-lda-show, eval = FALSE}
+`plot_top_words()` displays the most frequent words per topic. `plot()` shows topic proportions and the most probable words for each topic.
+
+```{r plot-lda, fig.align='center', fig.width = 5, dpi = 100}
 plot(lda)
 ```
-```{r plot-lda, warning=FALSE, fig.align='center', fig.width = 5, echo = FALSE}
-plotly::layout(plot(lda), width = 500, height = 500)
-```
-
-
 
 The ECB tokens include dates but no sentiment scores. Use the Picault–Renault lexicon to score each paragraph for economic conditions (`EC`), then match the scores to the fitted model by document ID. The scores are normalized by press conference, so individual paragraph scores can fall outside the range −1 to 1.
 

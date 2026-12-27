@@ -49,8 +49,9 @@ packages refer to this hyperparameter as \emph{beta}. If missing, the
 hyperparameter will be set to \code{0.01}.}
 }
 \value{
-A S3 list of class \code{LDA}, as if it was created and estimated using
-\code{\link[=LDA]{LDA()}} and \code{\link[=fit.sentopicsmodel]{fit()}}.
+An S3 list of class \code{LDA}, as if it was created and estimated using
+\code{\link[=LDA]{LDA()}} and \code{\link[=fit.sentopicsmodel]{fit()}}. For a \code{multi_chains}
+input, the result is a \code{multi_chains} object containing \code{LDA} models.
 }
 \description{
 These functions converts estimated models from other topic

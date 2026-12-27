@@ -139,11 +139,11 @@ invalidate_model_sentiment <- function(x) {
 #'   value. Calls that reuse the cache do not recompute it. The cache belongs to
 #'   that model or chain. [sentiment_series()] may also cache scaled values.
 #'
-#'   Raw document sentiment must be complete, including when it was added through
-#'   `docvars()`. Missing raw values are rejected when read as well as by the
-#'   replacement function. Use the replacement function to validate external
-#'   sentiment; `override = TRUE` can recompute sentiment for a fitted JST or
-#'   rJST model.
+#'   Use `quanteda::docvars(x, ".sentiment") <- value` on input tokens or a dfm,
+#'   or `sentopics_sentiment(x) <- value` on an existing model. Missing raw
+#'   values are rejected when read as well as by the replacement function.
+#'   Use `override = TRUE` to recompute sentiment for a fitted JST or rJST model
+#'   with both `positive` and `negative` sentiment categories.
 #'
 #' @export
 #' @examples

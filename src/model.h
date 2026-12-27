@@ -34,14 +34,14 @@ public:
 
   double initBeta;   // value of beta provided at initialization
 
-  mat alpha;      // matrix T x C storing the parameter alpha for each class
+  mat alpha;      // L1 x C outer-layer priors
   vec sumAlpha;   // vector of size C containing the sum of alphas for each class
 
-  mat gamma;     // matrix (T x S) x C storing the parameter gamma for each class & topic
-  mat sumGamma;   // matrix T x C containing the sum of gammas for each class & topic
+  mat gamma;      // (L1 x L2) x C inner-layer priors
+  mat sumGamma;   // L1 x C sums over the inner layer
 
-  mat beta;      // matrix S x (T x S) storing the parameter beta for each topic & sentiment
-  vec sumBeta;    // matrix T x S containing the sum of betas for each topic & sentiment
+  mat beta;       // (L1 x L2) x V word priors
+  vec sumBeta;    // vector of length L1 x L2 containing the row sums of beta
   mat lgammaBeta;     // cached lgamma(beta + epsilon)
   vec lgammaSumBeta;  // cached lgamma(sumBeta)
   vec sumLgammaBeta;  // cached row sums of lgammaBeta
@@ -63,7 +63,7 @@ public:
 
   std::vector<std::unique_ptr<arma::uvec>> intTokens;  // List containing the corpus to analyze, where words are represented by their index in the vocabulary
 
-  arma::ivec lexicon;  // vector of size V importing lexicon prior information. Expected values from 1 to S. Values of -2147483648 indicate no information
+  arma::ivec lexicon;  // V sentiment indices from 0 to S - 1, or INT_MIN for missing entries
 
   arma::vec logLikelihoodW;  // vector storing the likelihood p(w|l1,l2) at each iteration
   arma::vec logLikelihoodL1;  // vector storing the likelihood p(l1) at each iteration

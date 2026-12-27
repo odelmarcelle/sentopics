@@ -25,7 +25,7 @@ Invisibly, the coordinates of each topic model resulting from the
 multidimensional scaling.
 }
 \description{
-Plot the results of \code{chainsDistance(x)} using multidimensional
+Plot the results of \code{chains_distances(x)} using multidimensional
 scaling. See \code{\link[=chains_distances]{chains_distances()}} for details on the distance computation
 and \code{\link[stats:cmdscale]{stats::cmdscale()}} for the implementation of the multidimensional
 scaling.

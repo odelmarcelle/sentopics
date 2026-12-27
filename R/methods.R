@@ -444,7 +444,7 @@ plot.sentopicsmodel <- function(x, nWords = 15, layers = 3, sort = FALSE, ...) {
 
 #' Plot the distances between topic models (chains)
 #'
-#' @description Plot the results of `chainsDistance(x)` using multidimensional
+#' @description Plot the results of `chains_distances(x)` using multidimensional
 #'   scaling. See [chains_distances()] for details on the distance computation
 #'   and [stats::cmdscale()] for the implementation of the multidimensional
 #'   scaling.

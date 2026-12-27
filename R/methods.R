@@ -250,7 +250,8 @@ print.summary.sentopicsmodel <- function(x, ...) {
 
 #' Summarize multiple topic model chains
 #'
-#' @param object A `multi_chains` object returned by [fit()].
+#' @param object A `multi_chains` object from [`fit()`][fit.sentopicsmodel]
+#'   or [refit()].
 #' @param x A summary returned by `summary(object)`.
 #' @param ... Unused.
 #' @return `summary()` returns a `summary.multi_chains` list containing shared
@@ -305,7 +306,7 @@ print.summary.multi_chains <- function(x, ...) {
 #'   from the [plotly::plotly] library.
 #'
 #' @param x a model created from the [LDA()], [JST()] or [rJST()] function and
-#'   estimated with [fit()]
+#'   estimated with [`fit()`][fit.sentopicsmodel]
 #' @param nWords the number of words per topic/sentiment to display in the outer
 #'   layer of the plot
 #' @param layers specifies the number of layers for the sunburst chart. This
@@ -621,12 +622,13 @@ generics::refit
 #'   [LDA()], [JST()] or [rJST()]. In essence, this function iterates a Gibbs
 #'   sampler MCMC.
 #'
-#' @param object a model created with the [LDA()], [JST()] or [rJST()] function.
+#' @param object a model created with [LDA()], [JST()] or [rJST()], or a
+#'   `multi_chains` object to continue fitting.
 #' @param iterations a finite nonnegative integer giving the number of additional
 #'   Gibbs iterations. Zero rebuilds the current output without drawing samples.
-#' @param nChains if set above 1, the model will be fitted multiple times
-#'   from various starting positions. Latent variables will be re-initialized if
-#'   `object` has not been fitted before.
+#' @param nChains number of chains to fit. Only additional chains of an unfitted
+#'   model start with new assignments. For a `multi_chains` object, this
+#'   argument is ignored and all existing chains are continued.
 #' @param displayProgress if `TRUE`, a progress bar will be displayed indicating
 #'   the progress of the computation. When `nChains` is greater than 1, this
 #'   requires the package \pkg{progressr} and optionally \pkg{progress}.
@@ -635,9 +637,8 @@ generics::refit
 #' @param seed for reproducibility, a seed can be provided.
 #' @param ... arguments passed to other methods. Not used.
 #'
-#' @return a `sentopicsmodel` of the relevant model class if `nChains` is
-#'   unspecified or equal to 1. A `multi_chains` object if `nChains` is greater
-#'   than 1.
+#' @return an object of the same class as `object`, or a `multi_chains` object
+#'   if `nChains` is greater than 1.
 #'
 #' @section Parallelism: When `nChains > 1`, the function can take advantage of
 #'   [future.apply::future_lapply] (if installed) to spread the computation over
@@ -1245,7 +1246,8 @@ reset.sentopicsmodel <- function(x, ...) {
 #'   LDA models fitted with **sentopics** to avoid a method resolution
 #'   conflict.
 #' @return An object of class `logLik` with `df = NA` and `nobs` equal to
-#'   the number of documents. The value is `NA` for unfitted models.
+#'   the number of documents. The value is `NA` for unfitted models and
+#'   models imported without token assignments.
 #' @importFrom stats logLik
 #' @export
 #' @examples
@@ -1277,17 +1279,17 @@ data.table::melt
 #'   topic model and returns them in a long [data.table::data.table] format.
 #'
 #' @param data a model created from the [LDA()], [JST()] or [rJST()] function
-#'   and estimated with [fit()]
+#'   and estimated with [`fit()`][fit.sentopicsmodel]
 #' @param ... not used
 #' @param include_docvars if `TRUE`, the melted result will also include the
-#'   *docvars* stored in the [tokens] object provided at model initialization
+#'   *docvars* stored in the model's [`tokens`][tokens.sentopicsmodel] object
 #'
 #' @seealso [top_words()] for extracting representative words,
 #'   [data.table::melt()] and [data.table::dcast()]
 #'
-#' @return A [data.table::data.table] in the long format, where each line is the estimated
-#'   proportion of a single topic/sentiment for a document. For JST and rJST
-#'   models, the probability is also decomposed into 'L1' and 'L2' layers,
+#' @return A [data.table::data.table] in long format with the estimated
+#'   proportion (`prob`) of each topic/sentiment per document (`.id`). For JST
+#'   and rJST, the probability is also decomposed into `L1_prob` and `L2_prob`,
 #'   representing the probability at each layer of the topic-sentiment
 #'   hierarchy.
 #'

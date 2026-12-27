@@ -37,7 +37,7 @@ in the internal \code{tokens} object of the model}
 \item{value}{a numeric vector of sentiment to input into the model.}
 }
 \value{
-A data.frame with the stored sentiment per document.
+A \link[data.table:data.table]{data.table::data.table} with \code{.id} and \code{.sentiment} per document.
 }
 \description{
 Compute, extract or replace the internal sentiment of a
@@ -69,7 +69,7 @@ When sentiment is computed, the result is cached by modifying the model's
 \code{override = FALSE}, the value is returned without recomputing or modifying
 the model.
 
-Continuing estimation with positive iterations or resetting a model clears
+Continuing estimation with positive iterations or calling \code{\link[=refit]{refit()}} clears
 model-derived raw and scaled sentiment, so the next extraction uses the new
 sampler state. Externally assigned sentiment is retained. A zero-iteration
 fit preserves an existing sentiment cache.

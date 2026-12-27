@@ -13,7 +13,8 @@
 }
 \value{
 An object of class \code{logLik} with \code{df = NA} and \code{nobs} equal to
-the number of documents. The value is \code{NA} for unfitted models.
+the number of documents. The value is \code{NA} for unfitted models and
+models imported without token assignments.
 }
 \description{
 Extract the collapsed joint log-likelihood

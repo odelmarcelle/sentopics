@@ -26,34 +26,31 @@ plot_sentiment_breakdown(
 )
 }
 \arguments{
-\item{x}{a \code{\link[=LDA]{LDA()}} or \code{\link[=rJST]{rJST()}} model populated with internal dates and/or
-internal sentiment.}
+\item{x}{a fitted \code{\link[=LDA]{LDA()}} or \code{\link[=rJST]{rJST()}} model with internal dates and sentiment
+supplied by the user or computed by \code{\link[=sentopics_sentiment]{sentopics_sentiment()}}.}
 
-\item{period}{the sampling period within which the sentiment of documents
-will be averaged. \code{period = "identity"} is a special case that will return
-document-level variables before the aggregation happens. Useful to rapidly
-compute topical sentiment at the document level.}
+\item{period}{the sampling period for aggregation. With \code{period = "identity"},
+return a \code{data.table} with \code{.id}, \code{date} and unscaled document-level values.
+The plotting functions only accept calendar periods.}
 
 \item{rolling_window}{if greater than 1, determines the rolling window to
-compute a moving average of sentiment. The rolling window is based on the
-period unit and rely on actual dates (i.e, is not affected by unequally
-spaced data points).}
+compute a moving average. Rolling windows span a fixed number of
+calendar periods, even when observations are unevenly spaced.}
 
-\item{scale}{if \code{TRUE}, the resulting time series will be scaled to a mean of
-zero and a standard deviation of 1. This argument also has the side effect
+\item{scale}{if \code{TRUE}, scale all scores using the mean and standard deviation
+of the overall sentiment series. This argument also has the side effect
 of attaching scaled sentiment values as \emph{docvars} to the input object with
 the \verb{_scaled} suffix.}
 
-\item{scaling_period}{the date range over which the scaling should be
-applied. Particularly useful to normalize only the beginning of the time
-series.}
+\item{scaling_period}{the date range used to estimate the mean and standard
+deviation for scaling. The transformation applies to the full series.}
 
 \item{plot}{if \code{TRUE}, prints a plot of the time series and attaches it as an
 attribute to the returned object. If \code{'silent'}, do not print the plot but
 still attaches it as an attribute.}
 
 \item{as.xts}{if \code{TRUE}, returns an \link[xts:xts]{xts::xts} object. Otherwise, returns a
-data.frame.}
+\link[data.table:data.table]{data.table::data.table}.}
 
 \item{...}{other arguments passed on to \code{\link[zoo:rollapply]{zoo::rollapply()}} or \code{\link[=mean]{mean()}} and
 \code{\link[=sd]{sd()}}.
@@ -62,7 +59,7 @@ sentiment: raw document sentiment must be complete.}
 }
 \value{
 A time series of sentiment, stored as an \link[xts:xts]{xts::xts} object or as a
-data.frame.
+\link[data.table:data.table]{data.table::data.table}. \code{plot_sentiment_breakdown()} returns a \code{ggplot}.
 }
 \description{
 Break down the sentiment series obtained with
@@ -71,9 +68,9 @@ the document level using estimated topic proportions, then processed to
 create a time series and its components.
 }
 \details{
-The sentiment is broken down at the sentiment level assuming the
+The sentiment is broken down at the document level assuming the
 following composition: \deqn{s = \sum^K_{i=1} s_i \times \theta_i}, where
-\eqn{s_i} is the sentiment of topic i and \eqn{theta_i} the proportion of
+\eqn{s_i} is the sentiment of topic i and \eqn{\theta_i} the proportion of
 topic i in a given document. For an LDA model, the sentiment of each topic
 is considered equal to the document sentiment (i.e. \eqn{s_i = s \forall i
   \in K}). The topical sentiment attention, defined by \eqn{s*_i = s_i \times
@@ -98,7 +95,7 @@ sentopics_sentiment(rjst) # compute sentiment
 plot_sentiment_breakdown(rjst)}
 }
 \seealso{
-sentopics_sentiment sentopics_date
+\code{\link[=sentopics_sentiment]{sentopics_sentiment()}}, \code{\link[=sentopics_date]{sentopics_date()}}
 
 Other series functions: 
 \code{\link{proportion_topics}()},

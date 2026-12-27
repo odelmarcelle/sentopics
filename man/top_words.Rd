@@ -108,8 +108,8 @@ Blei, DM. and Lafferty, JD. (2009). \href{https://www.taylorfrancis.com/chapters
 chapter 4, 101--124.
 
 Bischof JM. and Airoldi, EM. (2012). \href{https://dl.acm.org/doi/10.5555/3042573.3042578}{Summarizing Topical Content with Word Frequency and Exclusivity.}. In
-\emph{Proceedings of the 29th International Conference on International
-Conference on Machine Learning}, ICML'12, 9--16.
+\emph{Proceedings of the 29th International Conference on Machine Learning},
+ICML'12, 9--16.
 }
 \seealso{
 \code{\link[=melt.sentopicsmodel]{melt.sentopicsmodel()}} for extracting estimated mixtures

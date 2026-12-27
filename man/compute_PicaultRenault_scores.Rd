@@ -16,8 +16,8 @@ compute_PicaultRenault_scores(
 
 \item{min_ngram}{the minimum length of n-grams considered in the computation}
 
-\item{return_dfm}{if \code{TRUE}, returns the scaled word-per-document score under
-two \link[quanteda:dfm]{quanteda::dfm}, on for the Monetary Policy and one for the Economic Condition
+\item{return_dfm}{if \code{TRUE}, returns the scaled word scores per document in
+two \link[quanteda:dfm]{quanteda::dfm} objects for the Monetary Policy and Economic Condition
 categories. If \code{FALSE}, returns the sum of all word scores per document.}
 
 \item{stopwords}{words removed before matching lexicon n-grams. Set to
@@ -25,8 +25,10 @@ categories. If \code{FALSE}, returns the sum of all word scores per document.}
 the same procedure as the input text.}
 }
 \value{
-A matrix with two columns, indicating respectively the MP (Monetary
+By default, a matrix with two columns, respectively the MP (Monetary
 Policy) and EC (Economic Condition) scores of each document.
+With \code{return_dfm = TRUE}, a list of two \link[quanteda:dfm]{quanteda::dfm} objects named
+\code{MP} and \code{EC}.
 }
 \description{
 Computes Monetary Policy and Economic Condition scores using the
@@ -46,13 +48,11 @@ available for exact preprocessing replication. A general English stop
 list can remove meaningful words retained by the lexicon, including
 negations, and should not be substituted without checking its contents.
 
-It is possible to compute the score for paragraphs and sentences for a
-\link[quanteda:corpus]{quanteda::corpus} segmented using \link[quanteda:corpus_reshape]{quanteda::corpus_reshape}. Segmenting a
-corpus using \strong{quanteda}'s helpers retain track to which document each
-paragraph/sentence belong. However, in that case, it is possible that
-paragraphs or sentences are scored outside the (-1,1) interval. In any
-case, the of the paragraph/sentences scores averaged over documents will be
-contained in the (-1,1) interval.
+It is possible to compute scores for paragraphs and sentences in a
+\link[quanteda:corpus]{quanteda::corpus} segmented using \code{\link[quanteda:corpus_reshape]{quanteda::corpus_reshape()}}.
+\strong{quanteda} keeps track of the original document for each paragraph
+or sentence. Individual segment scores can fall outside \verb{[-1, 1]}, but
+their mean within each original document remains in this interval.
 }
 \examples{
 \donttest{# on documents

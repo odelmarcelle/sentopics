@@ -33,7 +33,7 @@
 #'   themes.
 #'
 #' @export
-#' @seealso sentopics_labels
+#' @seealso [sentopics_labels()]
 #' @examples
 #' \donttest{lda <- LDA(ECB_press_conferences_tokens, K = 5)
 #' lda <- fit(lda, 100)

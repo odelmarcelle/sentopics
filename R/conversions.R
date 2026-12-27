@@ -241,8 +241,8 @@ round_posterior_counts <- function(
 #' @description These functions converts estimated models from other topic
 #'   modeling packages to the format used by \pkg{sentopics}.
 #'
-#' @param x an estimated topic model from \pkg{stm}, \pkg{topicmodels} or
-#'   \pkg{seededlda}.
+#' @param x an estimated topic model from \pkg{stm}, \pkg{topicmodels},
+#'   \pkg{seededlda} or \pkg{keyATM}.
 #' @param list the list containing an estimated model from \pkg{lda}.
 #' @param docs for some objects, the documents used to initialize the model.
 #' @param count_method how integer counts are reconstructed for \pkg{stm},
@@ -262,7 +262,8 @@ round_posterior_counts <- function(
 #'   example, estimated through variational inference). For these, the
 #'   conversion is limited and some functionalities of \pkg{sentopics} will be
 #'   disabled. The list of affected functions is subject to change and currently
-#'   includes \code{\link[=fit.sentopicsmodel]{fit()}}, [merge_topics()] and [rJST.LDA()].
+#'   includes [`fit()`][fit.sentopicsmodel], [refit()], [token_assignments()],
+#'   [merge_topics()] and [`rJST()`][rJST.LDA].
 #'
 #'   Since models from the \pkg{lda} package are simply lists of outputs, the
 #'   function `as.LDA_lda()` is not related to the other methods and should be

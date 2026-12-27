@@ -59,8 +59,8 @@
 #'   Bischof JM. and Airoldi, EM. (2012). [Summarizing Topical Content
 #'   with Word Frequency and
 #'   Exclusivity.](https://dl.acm.org/doi/10.5555/3042573.3042578). In
-#'   *Proceedings of the 29th International Conference on International
-#'   Conference on Machine Learning*, ICML'12, 9--16.
+#'   *Proceedings of the 29th International Conference on Machine Learning*,
+#'   ICML'12, 9--16.
 #'
 #'
 #' @import data.table
@@ -292,7 +292,7 @@ plot_top_words <- function(
 #'   of Topic Coherence
 #'   Measures](https://dl.acm.org/doi/10.1145/2684822.2685324). In *Proceedings
 #'   of the Eighth ACM International Conference on Web Search and Data Mining*,
-#'   399-–408.
+#'   399--408.
 #' @export
 coherence <- function(
   x,
@@ -398,8 +398,8 @@ coherence.sentopicsmodel <- function(
 #'  - `naiveEuclidean` computes the Euclidean distance without searching for the
 #'  best pairs of topics.
 #'  - `invariantEuclidean` computes the best pairs of topics for all allowed
-#'  permutations of topic indices. For JST and reverse-JST models, the two-
-#'  levels hierarchy of document-sentiment-topic leads some permutations of
+#'  permutations of topic indices. The document-sentiment-topic hierarchy in
+#'  JST and document-topic-sentiment hierarchy in rJST cause some permutations of
 #'  indices to represent a drastically different outcome. This setting restricts
 #'  the set of permutations to the ones that do not change the interpretation of
 #'  the model. Equivalent to `euclidean` for LDA models.
@@ -415,7 +415,7 @@ coherence.sentopicsmodel <- function(
 #'   [Understanding the Limiting Factors of Topic Modeling via Posterior
 #'   Contraction Analysis](https://proceedings.mlr.press/v32/tang14.html). In
 #'   *Proceedings of the 31st International Conference on Machine Learning*, 32,
-#'   90--198.
+#'   190--198.
 #' @export
 chains_distances <- function(
   x,

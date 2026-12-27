@@ -8,17 +8,17 @@
 }
 \arguments{
 \item{data}{a model created from the \code{\link[=LDA]{LDA()}}, \code{\link[=JST]{JST()}} or \code{\link[=rJST]{rJST()}} function
-and estimated with \code{\link[=fit]{fit()}}}
+and estimated with \code{\link[=fit.sentopicsmodel]{fit()}}}
 
 \item{...}{not used}
 
 \item{include_docvars}{if \code{TRUE}, the melted result will also include the
-\emph{docvars} stored in the \link{tokens} object provided at model initialization}
+\emph{docvars} stored in the model's \code{\link[=tokens.sentopicsmodel]{tokens}} object}
 }
 \value{
-A \link[data.table:data.table]{data.table::data.table} in the long format, where each line is the estimated
-proportion of a single topic/sentiment for a document. For JST and rJST
-models, the probability is also decomposed into 'L1' and 'L2' layers,
+A \link[data.table:data.table]{data.table::data.table} in long format with the estimated
+proportion (\code{prob}) of each topic/sentiment per document (\code{.id}). For JST
+and rJST, the probability is also decomposed into \code{L1_prob} and \code{L2_prob},
 representing the probability at each layer of the topic-sentiment
 hierarchy.
 }

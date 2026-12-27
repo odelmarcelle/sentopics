@@ -19,7 +19,7 @@ in the internal \code{tokens} object of the model}
 \item{value}{a \code{Date}-coercible vector of dates to input into the model.}
 }
 \value{
-a data.frame with the stored date per document.
+A \link[data.table:data.table]{data.table::data.table} with \code{.id} and \code{.date} per document.
 }
 \description{
 Extract or replace the internal dates of a \code{sentopicsmodel}. The

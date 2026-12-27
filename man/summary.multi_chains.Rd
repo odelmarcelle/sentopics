@@ -10,7 +10,8 @@
 \method{print}{summary.multi_chains}(x, ...)
 }
 \arguments{
-\item{object}{A \code{multi_chains} object returned by \code{\link[=fit]{fit()}}.}
+\item{object}{A \code{multi_chains} object from \code{\link[=fit.sentopicsmodel]{fit()}}
+or \code{\link[=refit]{refit()}}.}
 
 \item{...}{Unused.}
 

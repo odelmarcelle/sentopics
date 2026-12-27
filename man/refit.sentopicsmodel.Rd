@@ -39,9 +39,8 @@ the initial assignments and subsequent Gibbs sampling.}
 \item{...}{arguments passed to other methods. Not used.}
 }
 \value{
-a \code{sentopicsmodel} of the relevant model class if \code{nChains} is
-unspecified or equal to 1. A \code{multi_chains} object if \code{nChains} is greater
-than 1.
+an object of the same class as \code{object}, or a \code{multi_chains} object
+if \code{nChains} is greater than 1.
 }
 \description{
 This function is used to re-estimate a topic model from new

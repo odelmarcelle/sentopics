@@ -25,8 +25,8 @@ as.LDA_lda(list, docs, alpha, eta)
 \method{as.LDA}{keyATM_output}(x, docs, count_method = c("heuristic", "optimized"), ...)
 }
 \arguments{
-\item{x}{an estimated topic model from \pkg{stm}, \pkg{topicmodels} or
-\pkg{seededlda}.}
+\item{x}{an estimated topic model from \pkg{stm}, \pkg{topicmodels},
+\pkg{seededlda} or \pkg{keyATM}.}
 
 \item{...}{arguments passed to other methods.}
 
@@ -61,7 +61,8 @@ Some models do not store the topic assignment of each word (for
 example, estimated through variational inference). For these, the
 conversion is limited and some functionalities of \pkg{sentopics} will be
 disabled. The list of affected functions is subject to change and currently
-includes \code{\link[=fit.sentopicsmodel]{fit()}}, \code{\link[=merge_topics]{merge_topics()}} and \code{\link[=rJST.LDA]{rJST.LDA()}}.
+includes \code{\link[=fit.sentopicsmodel]{fit()}}, \code{\link[=refit]{refit()}}, \code{\link[=token_assignments]{token_assignments()}},
+\code{\link[=merge_topics]{merge_topics()}} and \code{\link[=rJST.LDA]{rJST()}}.
 
 Since models from the \pkg{lda} package are simply lists of outputs, the
 function \code{as.LDA_lda()} is not related to the other methods and should be

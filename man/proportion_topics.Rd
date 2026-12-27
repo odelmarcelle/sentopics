@@ -26,18 +26,15 @@ plot_proportion_topics(
 )
 }
 \arguments{
-\item{x}{a \code{\link[=LDA]{LDA()}}, \code{\link[=JST]{JST()}} or \code{\link[=rJST]{rJST()}} model populated with internal dates
-and/or internal sentiment.}
+\item{x}{a fitted \code{\link[=LDA]{LDA()}}, \code{\link[=JST]{JST()}} or \code{\link[=rJST]{rJST()}} model with internal dates.}
 
-\item{period}{the sampling period within which the sentiment of documents
-will be averaged. \code{period = "identity"} is a special case that will return
-document-level variables before the aggregation happens. Useful to rapidly
-compute topical sentiment at the document level.}
+\item{period}{the sampling period for aggregation. With \code{period = "identity"},
+return a \code{data.table} with \code{.id}, \code{date} and unscaled document-level values.
+The plotting functions only accept calendar periods.}
 
 \item{rolling_window}{if greater than 1, determines the rolling window to
-compute a moving average of sentiment. The rolling window is based on the
-period unit and rely on actual dates (i.e, is not affected by unequally
-spaced data points).}
+compute a moving average. Rolling windows span a fixed number of
+calendar periods, even when observations are unevenly spaced.}
 
 \item{complete}{if FALSE, only compute proportions at the upper level of the
 topic model hierarchy (topics for \link{rJST} and sentiment for \link{JST}). No
@@ -54,16 +51,13 @@ standards \code{ggplot2} functions. If the argument is missing and the package
 output.}
 
 \item{as.xts}{if \code{TRUE}, returns an \link[xts:xts]{xts::xts} object. Otherwise, returns a
-data.frame.}
+\link[data.table:data.table]{data.table::data.table}.}
 
-\item{...}{other arguments passed on to \code{\link[zoo:rollapply]{zoo::rollapply()}} or \code{\link[=mean]{mean()}} and
-\code{\link[=sd]{sd()}}.
-\code{na.rm} controls rolling summaries and scaling, not missing document-level
-sentiment: raw document sentiment must be complete.}
+\item{...}{arguments passed to \code{\link[zoo:rollapply]{zoo::rollapply()}} when \code{rolling_window > 1}.}
 }
 \value{
 A time series of proportions, stored as an \link[xts:xts]{xts::xts} object or as a
-data.frame.
+\link[data.table:data.table]{data.table::data.table}. \code{plot_proportion_topics()} returns a \code{ggplot}.
 }
 \description{
 Aggregate the topical or sentiment proportions at the document
@@ -88,7 +82,7 @@ proportion_topics(jst)
 proportion_topics(jst, complete = FALSE)}
 }
 \seealso{
-sentopics_sentiment sentopics_date
+\code{\link[=sentopics_date]{sentopics_date()}}
 
 Other series functions: 
 \code{\link{sentiment_breakdown}()},

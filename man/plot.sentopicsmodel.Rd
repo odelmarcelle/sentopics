@@ -8,7 +8,7 @@
 }
 \arguments{
 \item{x}{a model created from the \code{\link[=LDA]{LDA()}}, \code{\link[=JST]{JST()}} or \code{\link[=rJST]{rJST()}} function and
-estimated with \code{\link[=fit]{fit()}}}
+estimated with \code{\link[=fit.sentopicsmodel]{fit()}}}
 
 \item{nWords}{the number of words per topic/sentiment to display in the outer
 layer of the plot}

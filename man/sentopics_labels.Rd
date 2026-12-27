@@ -21,7 +21,8 @@ named and contain a character vector for each dimension to label. See the
 examples for a correct usage.}
 }
 \value{
-a character vector of topic/sentiment labels.
+a character vector of topic/sentiment labels, or a named list
+of labels by dimension if \code{flat = FALSE}.
 }
 \description{
 Extract or replace the labels of a \code{sentopicsmodel}. The replaced
@@ -55,7 +56,7 @@ sentopics_labels(jst)
 sentopics_labels(jst, flat = FALSE)
 }
 \seealso{
-merge_topics
+\code{\link[=merge_topics]{merge_topics()}}
 
 Other sentopics helpers: 
 \code{\link{sentopics_date}()},

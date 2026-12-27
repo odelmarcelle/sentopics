@@ -42,8 +42,8 @@ Inspired by the \emph{minimum-matching distance} from Tang et al. (2014).
 \item \code{naiveEuclidean} computes the Euclidean distance without searching for the
 best pairs of topics.
 \item \code{invariantEuclidean} computes the best pairs of topics for all allowed
-permutations of topic indices. For JST and reverse-JST models, the two-
-levels hierarchy of document-sentiment-topic leads some permutations of
+permutations of topic indices. The document-sentiment-topic hierarchy in
+JST and document-topic-sentiment hierarchy in rJST cause some permutations of
 indices to represent a drastically different outcome. This setting restricts
 the set of permutations to the ones that do not change the interpretation of
 the model. Equivalent to \code{euclidean} for LDA models.
@@ -59,7 +59,7 @@ chains_distances(model)
 Tang, J., Meng, Z., Nguyen, X., Mei, Q., and Zhang, M. (2014).
 \href{https://proceedings.mlr.press/v32/tang14.html}{Understanding the Limiting Factors of Topic Modeling via Posterior Contraction Analysis}. In
 \emph{Proceedings of the 31st International Conference on Machine Learning}, 32,
-90--198.
+190--198.
 }
 \seealso{
 \code{\link[=plot.multi_chains]{plot.multi_chains()}} \code{\link[=chains_scores]{chains_scores()}}

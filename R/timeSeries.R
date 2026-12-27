@@ -89,7 +89,7 @@ invalidate_model_sentiment <- function(x) {
 #' @param include_docvars if `TRUE` the function will return all docvars stored
 #'   in the internal `tokens` object of the model
 #'
-#' @return A data.frame with the stored sentiment per document.
+#' @return A [data.table::data.table] with `.id` and `.sentiment` per document.
 #'
 #' @details The computed sentiment varies depending on the model. For [LDA],
 #'   sentiment computation is not possible.
@@ -128,7 +128,7 @@ invalidate_model_sentiment <- function(x) {
 #'   `override = FALSE`, the value is returned without recomputing or modifying
 #'   the model.
 #'
-#'   Continuing estimation with positive iterations or resetting a model clears
+#'   Continuing estimation with positive iterations or calling [refit()] clears
 #'   model-derived raw and scaled sentiment, so the next extraction uses the new
 #'   sampler state. Externally assigned sentiment is retained. A zero-iteration
 #'   fit preserves an existing sentiment cache.
@@ -403,7 +403,7 @@ sentopics_sentiment <- function(
 #'   model. This means that dates may also be accessed through the [docvars()]
 #'   function, although this is discouraged.
 #'
-#' @return a data.frame with the stored date per document.
+#' @return A [data.table::data.table] with `.id` and `.date` per document.
 #' @examples
 #' # example dataset already contains ".date" docvar
 #' docvars(ECB_press_conferences_tokens)
@@ -469,8 +469,9 @@ sentopics_date <- function(x, include_docvars = FALSE) {
 #' @param flat if FALSE, return a list of dimension labels instead of a
 #'   character vector.
 #' @export
-#' @seealso merge_topics
-#' @return a character vector of topic/sentiment labels.
+#' @seealso [merge_topics()]
+#' @return a character vector of topic/sentiment labels, or a named list
+#'   of labels by dimension if `flat = FALSE`.
 #' @examples
 #' # by default, sentopics_labels() generate standard topic names
 #' lda <- LDA(ECB_press_conferences_tokens)
@@ -594,7 +595,7 @@ sentopics_labels <- function(x, flat = TRUE) {
 #' @inheritParams sentiment_topics
 #'
 #' @param x a [LDA()], [JST()] or [rJST()] model populated with internal dates
-#'   and/or internal sentiment.
+#'   and sentiment supplied by the user or computed by [sentopics_sentiment()].
 #' @param period the period over which to average document sentiment. Choose
 #'   `"year"`, `"quarter"`, `"month"` or `"day"`. Use [sentopics_sentiment()]
 #'   for individual document scores.
@@ -614,9 +615,9 @@ sentopics_labels <- function(x, flat = TRUE) {
 #'   must remain unchanged.
 #'
 #' @return A time series of sentiment, stored as an [xts::xts] or
-#'   data.frame.
+#'   [data.table::data.table].
 #' @export
-#' @seealso sentopics_sentiment sentopics_date
+#' @seealso [sentopics_sentiment()], [sentopics_date()]
 #' @examples
 #' \donttest{
 #' lda <- LDA(ECB_press_conferences_tokens)
@@ -787,19 +788,19 @@ sentiment_series <- function(
 #'   create a time series and its components.
 #'
 #' @return A time series of sentiment, stored as an [xts::xts] object or as a
-#'   data.frame.
+#'   [data.table::data.table]. `plot_sentiment_breakdown()` returns a `ggplot`.
 #' @export
 #'
-#' @details The sentiment is broken down at the sentiment level assuming the
+#' @details The sentiment is broken down at the document level assuming the
 #'   following composition: \deqn{s = \sum^K_{i=1} s_i \times \theta_i}, where
-#'   \eqn{s_i} is the sentiment of topic i and \eqn{theta_i} the proportion of
+#'   \eqn{s_i} is the sentiment of topic i and \eqn{\theta_i} the proportion of
 #'   topic i in a given document. For an LDA model, the sentiment of each topic
 #'   is considered equal to the document sentiment (i.e. \eqn{s_i = s \forall i
 #'   \in K}). The topical sentiment attention, defined by \eqn{s*_i = s_i \times
 #'   \theta_i} represent the effective sentiment conveyed by a topic in a
 #'   document. The topical sentiment attention of all documents in a period are
 #'   averaged to compute the breakdown of the sentiment time series.
-#' @seealso sentopics_sentiment sentopics_date
+#' @seealso [sentopics_sentiment()], [sentopics_date()]
 #' @examples
 #' \donttest{lda <- LDA(ECB_press_conferences_tokens)
 #' lda <- fit(lda, 100)
@@ -1152,23 +1153,20 @@ plot_sentiment_breakdown <- function(
 #'   topic proportions and internal sentiment (for `LDA` models) or topical
 #'   sentiment (for `rJST` models).
 #'
-#' @param x a [LDA()] or [rJST()] model populated with internal dates and/or
-#'   internal sentiment.
-#' @param period the sampling period within which the sentiment of documents
-#'   will be averaged. `period = "identity"` is a special case that will return
-#'   document-level variables before the aggregation happens. Useful to rapidly
-#'   compute topical sentiment at the document level.
+#' @param x a fitted [LDA()] or [rJST()] model with internal dates and sentiment
+#'   supplied by the user or computed by [sentopics_sentiment()].
+#' @param period the sampling period for aggregation. With `period = "identity"`,
+#'   return a `data.table` with `.id`, `date` and unscaled document-level values.
+#'   The plotting functions only accept calendar periods.
 #' @param rolling_window if greater than 1, determines the rolling window to
-#'   compute a moving average of sentiment. The rolling window is based on the
-#'   period unit and rely on actual dates (i.e, is not affected by unequally
-#'   spaced data points).
-#' @param scale if `TRUE`, the resulting time series will be scaled to a mean of
-#'   zero and a standard deviation of 1. This argument also has the side effect
+#'   compute a moving average. Rolling windows span a fixed number of
+#'   calendar periods, even when observations are unevenly spaced.
+#' @param scale if `TRUE`, scale all scores using the mean and standard deviation
+#'   of the overall sentiment series. This argument also has the side effect
 #'   of attaching scaled sentiment values as *docvars* to the input object with
 #'   the `_scaled` suffix.
-#' @param scaling_period the date range over which the scaling should be
-#'   applied. Particularly useful to normalize only the beginning of the time
-#'   series.
+#' @param scaling_period the date range used to estimate the mean and standard
+#'   deviation for scaling. The transformation applies to the full series.
 #' @param plot if `TRUE`, prints a plot of the time series and attaches it as an
 #'   attribute to the returned object. If `'silent'`, do not print the plot but
 #'   still attaches it as an attribute.
@@ -1178,7 +1176,7 @@ plot_sentiment_breakdown <- function(
 #'   `ggridges` is not installed, this will quietly switch to a `ggplot2`
 #'   output.
 #' @param as.xts if `TRUE`, returns an [xts::xts] object. Otherwise, returns a
-#'   data.frame.
+#'   [data.table::data.table].
 #' @param ... other arguments passed on to [zoo::rollapply()] or [mean()] and
 #'   [sd()].
 #'   `na.rm` controls rolling summaries and scaling, not missing document-level
@@ -1193,16 +1191,16 @@ plot_sentiment_breakdown <- function(
 #'   proportion. For example, for a given topic, the topical sentiment in period
 #'   \eqn{t} is computed using: \deqn{s_t = \frac{\sum_{d = 1}^D s_d \times
 #'   \theta_d}{\sum_{d = 1}^D \theta_d}}, where \eqn{s_d} is the sentiment of
-#'   the topic in document d and \eqn{theta_d} the topic proportion in a
+#'   the topic in document d and \eqn{\theta_d} the topic proportion in a
 #'   document d.
 #'
 #'   With `period = "identity"`, the function returns topic-weighted sentiment
 #'   contributions for each document: \eqn{s_d \times \theta_d}. These values
 #'   are returned before aggregation and division by the sum of topic
 #'   proportions.
-#' @seealso sentopics_sentiment sentopics_date
-#' @return an [xts::xts] or data.frame containing the time series of topical
-#'   sentiments.
+#' @seealso [sentopics_sentiment()], [sentopics_date()]
+#' @return an [xts::xts] or [data.table::data.table] of topical sentiments.
+#'   `plot_sentiment_topics()` returns a `ggplot`.
 #' @export
 #' @examples
 #' \donttest{lda <- LDA(ECB_press_conferences_tokens)
@@ -1541,8 +1539,8 @@ plot_sentiment_topics <- function(
 #' @family series functions
 #' @inheritParams sentiment_topics
 #'
-#' @param x a [LDA()], [JST()] or [rJST()] model populated with internal dates
-#'   and/or internal sentiment.
+#' @param x a fitted [LDA()], [JST()] or [rJST()] model with internal dates.
+#' @param ... arguments passed to [zoo::rollapply()] when `rolling_window > 1`.
 #' @param complete if FALSE, only compute proportions at the upper level of the
 #'   topic model hierarchy (topics for [rJST] and sentiment for [JST]). No
 #'   effect on [LDA] models.
@@ -1551,10 +1549,10 @@ plot_sentiment_topics <- function(
 #'   level into time series.
 #'
 #' @return A time series of proportions, stored as an [xts::xts] object or as a
-#'   data.frame.
+#'   [data.table::data.table]. `plot_proportion_topics()` returns a `ggplot`.
 #' @export
 #'
-#' @seealso sentopics_sentiment sentopics_date
+#' @seealso [sentopics_date()]
 #' @examples
 #' \donttest{lda <- LDA(ECB_press_conferences_tokens)
 #' lda <- fit(lda, 100)

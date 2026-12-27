@@ -66,5 +66,5 @@ rjst <- fit(rjst, 100)
 merge_topics(rjst, merging_list2)}
 }
 \seealso{
-sentopics_labels
+\code{\link[=sentopics_labels]{sentopics_labels()}}
 }

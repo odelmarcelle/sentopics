@@ -35,14 +35,15 @@
 )
 }
 \arguments{
-\item{object}{a model created with the \code{\link[=LDA]{LDA()}}, \code{\link[=JST]{JST()}} or \code{\link[=rJST]{rJST()}} function.}
+\item{object}{a model created with \code{\link[=LDA]{LDA()}}, \code{\link[=JST]{JST()}} or \code{\link[=rJST]{rJST()}}, or a
+\code{multi_chains} object to continue fitting.}
 
 \item{iterations}{a finite nonnegative integer giving the number of additional
 Gibbs iterations. Zero rebuilds the current output without drawing samples.}
 
-\item{nChains}{if set above 1, the model will be fitted multiple times
-from various starting positions. Latent variables will be re-initialized if
-\code{object} has not been fitted before.}
+\item{nChains}{number of chains to fit. Only additional chains of an unfitted
+model start with new assignments. For a \code{multi_chains} object, this
+argument is ignored and all existing chains are continued.}
 
 \item{displayProgress}{if \code{TRUE}, a progress bar will be displayed indicating
 the progress of the computation. When \code{nChains} is greater than 1, this
@@ -56,9 +57,8 @@ at each iteration. This can slightly decrease the computing time.}
 \item{...}{arguments passed to other methods. Not used.}
 }
 \value{
-a \code{sentopicsmodel} of the relevant model class if \code{nChains} is
-unspecified or equal to 1. A \code{multi_chains} object if \code{nChains} is greater
-than 1.
+an object of the same class as \code{object}, or a \code{multi_chains} object
+if \code{nChains} is greater than 1.
 }
 \description{
 This function is used to estimate a topic model created by

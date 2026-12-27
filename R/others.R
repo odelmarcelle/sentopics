@@ -431,8 +431,8 @@ get_ECB_press_conferences <- function(
 #'
 #' @param x a [quanteda::corpus] object.
 #' @param min_ngram the minimum length of n-grams considered in the computation
-#' @param return_dfm if `TRUE`, returns the scaled word-per-document score under
-#'   two [quanteda::dfm], on for the Monetary Policy and one for the Economic Condition
+#' @param return_dfm if `TRUE`, returns the scaled word scores per document in
+#'   two [quanteda::dfm] objects for the Monetary Policy and Economic Condition
 #'   categories. If `FALSE`, returns the sum of all word scores per document.
 #' @param stopwords words removed before matching lexicon n-grams. Set to
 #'   `character(0)` to disable removal. Words are lowercased and stemmed using
@@ -451,16 +451,16 @@ get_ECB_press_conferences <- function(
 #'   list can remove meaningful words retained by the lexicon, including
 #'   negations, and should not be substituted without checking its contents.
 #'
-#'   It is possible to compute the score for paragraphs and sentences for a
-#'   [quanteda::corpus] segmented using [quanteda::corpus_reshape]. Segmenting a
-#'   corpus using **quanteda**'s helpers retain track to which document each
-#'   paragraph/sentence belong. However, in that case, it is possible that
-#'   paragraphs or sentences are scored outside the (-1,1) interval. In any
-#'   case, the of the paragraph/sentences scores averaged over documents will be
-#'   contained in the (-1,1) interval.
+#'   It is possible to compute scores for paragraphs and sentences in a
+#'   [quanteda::corpus] segmented using [quanteda::corpus_reshape()].
+#'   **quanteda** keeps track of the original document for each paragraph
+#'   or sentence. Individual segment scores can fall outside `[-1, 1]`, but
+#'   their mean within each original document remains in this interval.
 #'
-#' @return A matrix with two columns, indicating respectively the MP (Monetary
+#' @return By default, a matrix with two columns, respectively the MP (Monetary
 #'   Policy) and EC (Economic Condition) scores of each document.
+#'   With `return_dfm = TRUE`, a list of two [quanteda::dfm] objects named
+#'   `MP` and `EC`.
 #'
 #' @export
 #' @seealso [PicaultRenault]

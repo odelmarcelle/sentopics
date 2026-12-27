@@ -34,7 +34,8 @@ with a sentiment layer.}
 \item{include_docvars}{if \code{TRUE} the function will return all docvars stored
 in the internal \code{tokens} object of the model}
 
-\item{value}{a numeric vector of sentiment to input into the model.}
+\item{value}{a numeric vector with one finite sentiment value per document,
+or \code{NULL} to remove sentiment.}
 }
 \value{
 A \link[data.table:data.table]{data.table::data.table} with \code{.id} and \code{.sentiment} per document.

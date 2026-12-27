@@ -19,6 +19,9 @@
 
 ### Other changes
 
+* `sentopics_sentiment(x) <- value` now requires one finite number per
+  document or `NULL` to remove sentiment.
+
 * Prevent a crash when fitting an empty or padding-only corpus. Individual
   empty documents remain supported if the corpus contains a retained word.
 

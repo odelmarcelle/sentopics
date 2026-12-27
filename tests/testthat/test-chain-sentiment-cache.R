@@ -40,3 +40,27 @@ test_that("chains own independent raw and scaled sentiment caches", {
     expect_equal(sentopics_sentiment(chains[[2]], quiet = TRUE), second)
   }
 })
+
+test_that("changing dates invalidates only the extracted chain's scaled scores", {
+  toks <- ECB_press_conferences_tokens[1:8]
+  toks$.date <- as.Date("2000-01-01") + 0:7
+  chains <- fit(
+    rJST(toks, K = 3, lexicon = LoughranMcDonald),
+    3, nChains = 2, seed = 111, displayProgress = FALSE
+  )
+  raw <- suppressMessages(sentopics_sentiment(chains[[1]]))
+  invisible(sentiment_series(chains[[1]], period = "day", as.xts = FALSE))
+  original <- data.table::copy(docvars(chains[[1]]))
+
+  view <- chains[[1]]
+  dates <- toks$.date[c(1, 1, 1, 2, 2, 3, 3, 4)]
+  suppressMessages(sentopics_date(view) <- dates)
+  expect_equal(sentopics_sentiment(view, quiet = TRUE), raw)
+  series <- sentiment_series(view, period = "day", as.xts = FALSE)
+  means <- tapply(raw$.sentiment, dates, mean)
+  expect_equal(series$sentiment, as.numeric(scale(means)))
+  expect_identical(docvars(chains[[1]]), original)
+
+  sentopics_date(view) <- NULL
+  expect_equal(sentopics_sentiment(view, quiet = TRUE), raw)
+})

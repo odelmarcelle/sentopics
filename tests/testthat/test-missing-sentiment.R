@@ -1,3 +1,14 @@
+test_that("sentiment replacement requires one finite number per document", {
+  model <- LDA(ECB_press_conferences_tokens[1:4], K = 2)
+  sentopics_sentiment(model) <- 1:4
+  for (value in list(1, 1:2, 1:5, as.character(1:4), matrix(1:4), c(1:3, Inf))) {
+    expect_error(sentopics_sentiment(model) <- value, "one finite numeric")
+  }
+  expect_identical(model$tokens$.sentiment, 1:4)
+  sentopics_sentiment(model) <- NULL
+  expect_null(model$tokens$.sentiment)
+})
+
 test_that("missing sentiment injected through metadata has an informative error", {
   model <- fit(
     LDA(ECB_press_conferences_tokens[1:5], K = 2),

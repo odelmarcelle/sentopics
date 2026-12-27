@@ -49,6 +49,25 @@ test_that("sequential chains are quiet without future.apply", {
   expect_silent(fit_chains(chains, 1, displayProgress = FALSE))
 })
 
+test_that("plain and document-level series skip unused optional packages", {
+  skip_if(packageVersion("testthat") < "3.2.0")
+  local_mocked_bindings(
+    missingSuggets = function(packages) stop("Unexpected check for ", packages),
+    .package = "sentopics"
+  )
+  model <- fit(LDA(ECB_press_conferences_tokens[1:4], K = 2), 1,
+               displayProgress = FALSE)
+  suppressMessages(sentopics_date(model) <- as.Date("2000-01-01") + 0:3)
+  sentopics_sentiment(model) <- 1:4
+  expect_s3_class(sentiment_series(model, period = "day", as.xts = FALSE),
+                  "data.table")
+  for (fn in list(sentiment_breakdown, sentiment_topics, proportion_topics)) {
+    expect_s3_class(fn(model, period = "day", as.xts = FALSE), "data.table")
+    docs <- fn(model, period = "identity", rolling_window = 2, plot = TRUE)
+    expect_identical(docs$.id, names(model$tokens))
+  }
+})
+
 test_that("installation hints pass all missing packages as one vector", {
   skip_if(packageVersion("testthat") < "3.2.0")
   local_mocked_bindings(missingSuggets = identity, .package = "sentopics")

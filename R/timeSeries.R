@@ -11,17 +11,26 @@ sentiment_columns <- function(vars) {
 store_sentiment_docvars <- function(
   x,
   vars,
-  derived = isTRUE(attr(x$tokens, "sentiment_not_external"))
+  derived = isTRUE(attr(x$tokens, "sentiment_not_external")),
+  method = if (derived) attr(x$tokens, "sentiment_method")
 ) {
   data.table::setattr(x$tokens, "docvars", vars)
   data.table::setattr(x$tokens, "sentiment_not_external", if (derived) TRUE)
+  data.table::setattr(x$tokens, "sentiment_method", method)
   data.table::setattr(x, "sentiment_not_external", if (derived) TRUE)
   cache <- attr(x$tokens, "sentiment_cache")
   if (!is.null(cache)) {
     data.table::setattr(cache, "columns", vars[sentiment_columns(vars)])
     data.table::setattr(cache, "derived", derived)
+    data.table::setattr(cache, "method", method)
   }
   invisible(NULL)
+}
+
+has_model_sentiment <- function(x, cache = NULL) {
+  isTRUE(attr(x, "sentiment_not_external")) ||
+    isTRUE(attr(x$tokens, "sentiment_not_external")) ||
+    isTRUE(attr(cache, "derived"))
 }
 
 # Remove only model-derived sentiment after a sampler state change. External
@@ -32,12 +41,11 @@ invalidate_model_sentiment <- function(x) {
   if (is.null(cache)) {
     cache <- attr(x$tokens, "sentiment_cache")
   }
-  derived <- isTRUE(attr(x, "sentiment_not_external")) ||
-    isTRUE(attr(x$tokens, "sentiment_not_external")) ||
-    isTRUE(attr(cache, "derived"))
+  derived <- has_model_sentiment(x, cache)
   if (derived && !is.null(cache)) {
     data.table::setattr(cache, "columns", list())
     data.table::setattr(cache, "derived", FALSE)
+    data.table::setattr(cache, "method", NULL)
   }
   if (derived && is.null(x$tokens)) {
     attr(x, "sentiment_not_external") <- NULL
@@ -56,6 +64,7 @@ invalidate_model_sentiment <- function(x) {
     }
     attr(tokens, "docvars") <- vars
     attr(tokens, "sentiment_not_external") <- NULL
+    attr(tokens, "sentiment_method") <- NULL
     x$tokens <- tokens
     attr(x, "sentiment_not_external") <- NULL
   }
@@ -330,7 +339,7 @@ sentopics_sentiment <- function(
 
     docvars <- utils::modifyList(docvars, res[, -".id"])
   }
-  store_sentiment_docvars(x, docvars, derived = TRUE)
+  store_sentiment_docvars(x, docvars, derived = TRUE, method = method)
   message("Sentiment computed and assigned internally")
 
   if (include_docvars) {
@@ -342,7 +351,8 @@ sentopics_sentiment <- function(
 
 
 #' @rdname sentopics_sentiment
-#' @param value a numeric vector of sentiment to input into the model.
+#' @param value a numeric vector with one finite sentiment value per document,
+#'   or `NULL` to remove sentiment.
 #' @export
 `sentopics_sentiment<-` <- function(x, value) {
   if (!inherits(x, "sentopicsmodel")) {
@@ -352,6 +362,13 @@ sentopics_sentiment <- function(
   }
   if (anyNA(value)) {
     stop("NA sentiment not allowed.")
+  }
+  if (
+    !is.null(value) &&
+      (!is.numeric(value) || !is.null(dim(value)) ||
+        length(value) != length(x$tokens) || any(!is.finite(value)))
+  ) {
+    stop("Supply one finite numeric sentiment value per document.")
   }
 
   # Replacement follows R's value semantics, unlike cache writes by getters.
@@ -450,6 +467,14 @@ sentopics_date <- function(x, include_docvars = FALSE) {
   }
   if (is.null(value)) {
     x$tokens$`.date` <- NULL
+  }
+
+  # Scaling with new dates must not update the parent chain's cache.
+  attr(x$tokens, "sentiment_cache") <- NULL
+  cols <- sentiment_columns(docvars)
+  scaled <- cols[endsWith(cols, "_scaled")]
+  if (length(scaled)) {
+    quanteda::docvars(x$tokens, scaled) <- NULL
   }
 
   x
@@ -587,6 +612,34 @@ sentopics_labels <- function(x, flat = TRUE) {
 }
 
 
+check_series_packages <- function(fn, period, rolling_window, as.xts,
+                                  plot = FALSE, plot_ridgelines = FALSE) {
+  if (period == "identity") {
+    return(invisible(NULL))
+  }
+  packages <- c(
+    if (rolling_window > 1) "zoo",
+    if (as.xts) "xts",
+    if (!isFALSE(plot)) "ggplot2",
+    if (!isFALSE(plot) && plot_ridgelines) "ggridges"
+  )
+  if (!length(packages)) {
+    return(invisible(NULL))
+  }
+  mis <- missingSuggets(packages)
+  if (length(mis) > 0) {
+    stop(
+      "Suggested packages are missing for the ", fn, " function.\n",
+      "Please install first the following packages: ",
+      paste0(mis, collapse = ", "),
+      ".\n",
+      "Install command: install.packages(",
+      deparse(mis),
+      ")"
+    )
+  }
+}
+
 #' Compute a sentiment time series
 #'
 #' @family series functions
@@ -648,25 +701,7 @@ sentiment_series <- function(
 
   period <- match.arg(period)
 
-  mis <- c()
-  if (rolling_window > 1) {
-    mis <- c("zoo")
-  }
-  if (as.xts) {
-    mis <- c(mis, "xts")
-  }
-  mis <- missingSuggets(mis)
-  if (length(mis) > 0) {
-    stop(
-      "Suggested packages are missing for the sentiment_series function.\n",
-      "Please install first the following packages: ",
-      paste0(mis, collapse = ", "),
-      ".\n",
-      "Install command: install.packages(",
-      deparse(mis),
-      ")"
-    )
-  }
+  check_series_packages("sentiment_series", period, rolling_window, as.xts)
 
   res <- cbind(
     sentopics_sentiment(x, quiet = TRUE),
@@ -764,7 +799,7 @@ sentiment_series <- function(
   }
 
   # res <- res[, list(s = mean(s)), by = list(date = floor_date(res[[date_docvar]], period))]
-  if (as.xts & length(missingSuggets("xts")) == 0) {
+  if (as.xts) {
     res <- xts::as.xts(res, dateFormat = "Date")
   }
 
@@ -838,28 +873,9 @@ sentiment_breakdown <- function(
   plot <- match.arg(plot)
   plot <- as.logical(plot)
 
-  mis <- c()
-  if (rolling_window > 1) {
-    mis <- c("zoo")
-  }
-  if (as.xts) {
-    mis <- c(mis, "xts")
-  }
-  if (!isFALSE(plot)) {
-    mis <- c(mis, "ggplot2")
-  }
-  mis <- missingSuggets(mis)
-  if (length(mis) > 0) {
-    stop(
-      "Suggested packages are missing for the sentiment_breakdown function.\n",
-      "Please install first the following packages: ",
-      paste0(mis, collapse = ", "),
-      ".\n",
-      "Install command: install.packages(",
-      deparse(mis),
-      ")"
-    )
-  }
+  check_series_packages(
+    "sentiment_breakdown", period, rolling_window, as.xts, plot
+  )
 
   # proportions <- dcast(melt(x), .id ~ topic, value.var = "prob", fun.aggregate = sum)
   proportions <- dcast(
@@ -875,6 +891,7 @@ sentiment_breakdown <- function(
       rolling_window = rolling_window,
       scale = scale,
       scaling_period = scaling_period,
+      as.xts = FALSE,
       ...
     ))
     tmp_sent <- sentopics_sentiment(x, quiet = TRUE)
@@ -1108,7 +1125,7 @@ sentiment_breakdown <- function(
     breakdown <- breakdown[date %in% idx]
   }
 
-  if (as.xts & length(missingSuggets("xts")) == 0) {
+  if (as.xts) {
     breakdown <- xts::as.xts(breakdown, dateFormat = "Date")
   }
 
@@ -1241,34 +1258,12 @@ sentiment_topics <- function(
   plot <- match.arg(plot)
   plot <- as.logical(plot)
 
-  mis <- c()
-  if (rolling_window > 1) {
-    mis <- c("zoo")
+  if (period != "identity" && !isFALSE(plot) && missing(plot_ridgelines)) {
+    plot_ridgelines <- !length(missingSuggets("ggridges"))
   }
-  if (as.xts) {
-    mis <- c(mis, "xts")
-  }
-  if (!isFALSE(plot)) {
-    mis <- c(mis, "ggplot2")
-  }
-  if (missing(plot_ridgelines) & length(missingSuggets("ggridges") > 0)) {
-    plot_ridgelines <- FALSE
-  }
-  if (plot_ridgelines & !isFALSE(plot)) {
-    mis <- c(mis, "ggridges")
-  }
-  mis <- missingSuggets(mis)
-  if (length(mis) > 0) {
-    stop(
-      "Suggested packages are missing for the sentiment_topics function.\n",
-      "Please install first the following packages: ",
-      paste0(mis, collapse = ", "),
-      ".\n",
-      "Install command: install.packages(",
-      deparse(mis),
-      ")"
-    )
-  }
+  check_series_packages(
+    "sentiment_topics", period, rolling_window, as.xts, plot, plot_ridgelines
+  )
 
   # proportions <- dcast(melt(x), .id ~ topic, value.var = "prob", fun.aggregate = sum)
   proportions <- dcast(
@@ -1284,6 +1279,7 @@ sentiment_topics <- function(
       rolling_window = rolling_window,
       scale = scale,
       scaling_period = scaling_period,
+      as.xts = FALSE,
       ...
     ))
     tmp_sent <- sentopics_sentiment(x, quiet = TRUE)
@@ -1493,7 +1489,7 @@ sentiment_topics <- function(
     if (isTRUE(plot)) print(p_topical_sent)
   }
 
-  if (as.xts & length(missingSuggets("xts")) == 0) {
+  if (as.xts) {
     topical_sent <- xts::as.xts(topical_sent, dateFormat = "Date")
   }
 
@@ -1515,8 +1511,8 @@ plot_sentiment_topics <- function(
   ...
 ) {
   period <- match.arg(period)
-  if (missing(plot_ridgelines) & length(missingSuggets("ggridges") > 0)) {
-    plot_ridgelines <- FALSE
+  if (missing(plot_ridgelines)) {
+    plot_ridgelines <- !length(missingSuggets("ggridges"))
   }
   res <- sentiment_topics(
     x,
@@ -1586,34 +1582,12 @@ proportion_topics <- function(
   plot <- match.arg(plot)
   plot <- as.logical(plot)
 
-  mis <- c()
-  if (rolling_window > 1) {
-    mis <- c("zoo")
+  if (period != "identity" && !isFALSE(plot) && missing(plot_ridgelines)) {
+    plot_ridgelines <- !length(missingSuggets("ggridges"))
   }
-  if (as.xts) {
-    mis <- c(mis, "xts")
-  }
-  if (!isFALSE(plot)) {
-    mis <- c(mis, "ggplot2")
-  }
-  if (missing(plot_ridgelines) & length(missingSuggets("ggridges") > 0)) {
-    plot_ridgelines <- FALSE
-  }
-  if (plot_ridgelines & !isFALSE(plot)) {
-    mis <- c(mis, "ggridges")
-  }
-  mis <- missingSuggets(mis)
-  if (length(mis) > 0) {
-    stop(
-      "Suggested packages are missing for the proportion_topics function.\n",
-      "Please install first the following packages: ",
-      paste0(mis, collapse = ", "),
-      ".\n",
-      "Install command: install.packages(",
-      deparse(mis),
-      ")"
-    )
-  }
+  check_series_packages(
+    "proportion_topics", period, rolling_window, as.xts, plot, plot_ridgelines
+  )
 
   if (complete) {
     proportions <- switch(
@@ -1817,7 +1791,7 @@ proportion_topics <- function(
     if (isTRUE(plot)) print(p_proportions)
   }
 
-  if (as.xts & length(missingSuggets("xts")) == 0) {
+  if (as.xts) {
     proportions <- xts::as.xts(proportions, dateFormat = "Date")
   }
 
@@ -1838,8 +1812,8 @@ plot_proportion_topics <- function(
   ...
 ) {
   period <- match.arg(period)
-  if (missing(plot_ridgelines) & length(missingSuggets("ggridges") > 0)) {
-    plot_ridgelines <- FALSE
+  if (missing(plot_ridgelines)) {
+    plot_ridgelines <- !length(missingSuggets("ggridges"))
   }
   res <- proportion_topics(
     x,

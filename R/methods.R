@@ -565,6 +565,7 @@ new_chain_sentiment_cache <- function(tokens) {
   vars <- attr(tokens, "docvars")
   attr(cache, "columns") <- vars[sentiment_columns(vars)]
   attr(cache, "derived") <- isTRUE(attr(tokens, "sentiment_not_external"))
+  attr(cache, "method") <- attr(tokens, "sentiment_method")
   cache
 }
 
@@ -603,6 +604,7 @@ restore_chain_core <- function(x, base, copy = FALSE) {
   ) {
     TRUE
   }
+  attr(x$tokens, "sentiment_method") <- attr(cache, "method")
   attr(x$tokens, "sentiment_cache") <- if (!copy) cache
   attr(x, "sentiment_cache") <- NULL
   x

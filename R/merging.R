@@ -124,16 +124,6 @@ merge_topics <- function(x, merging_list) {
     stop(error_message)
   }
 
-  ## not super clean but recompute sentiment for rJST model if it was internal
-  if (!is.null(attr(x, "sentiment_not_external"))) {
-    sent_flag <- TRUE
-  } else {
-    sent_flag <- FALSE
-  }
-  if (sent_flag) {
-    sentopics_sentiment(x) <- NULL
-  }
-
   newK <- length(merging_list)
 
   reAssign <- rep(1:newK, times = lengths(merging_list))[order(topic_indices)]
@@ -180,11 +170,13 @@ merge_topics <- function(x, merging_list) {
 
   stopifnot(check_integrity(x))
   attr(x, "labels") <- list(L1 = names(merging_list))
+  recompute_sentiment <- has_model_sentiment(x)
   x <- fit(x, 0, displayProgress = FALSE)
 
-  if (sent_flag) {
-    sentopics_sentiment(x)
-    attr(x, "sentiment_not_external") <- TRUE
+  if (recompute_sentiment) {
+    # Older caches have no method. NULL selects the original default.
+    method <- attr(x$tokens, "sentiment_method")
+    sentopics_sentiment(x, method = method, override = TRUE)
   }
 
   x

@@ -2,6 +2,11 @@
 
 ### Breaking changes
 
+* `chains_scores()` now returns a `data.table` with a `chain` column and
+  four numeric score columns. For code that used the previous matrix,
+  replace `rownames(scores)` with `scores$chain` and
+  `unlist(scores[, method])` with `scores[[method]]`.
+
 * Rename the document dimension from `doc_id` to `.id` in `theta` (LDA, JST
   and rJST) and `pi` (JST and rJST). Use `dimnames(coef(model)$theta)$.id`
   to retrieve the document names.

@@ -18,10 +18,9 @@ sentiment_series(
 \item{x}{a \code{\link[=LDA]{LDA()}}, \code{\link[=JST]{JST()}} or \code{\link[=rJST]{rJST()}} model populated with internal dates
 and/or internal sentiment.}
 
-\item{period}{the sampling period within which the sentiment of documents
-will be averaged. \code{period = "identity"} is a special case that will return
-document-level variables before the aggregation happens. Useful to rapidly
-compute topical sentiment at the document level.}
+\item{period}{the period over which to average document sentiment. Choose
+\code{"year"}, \code{"quarter"}, \code{"month"} or \code{"day"}. Use \code{\link[=sentopics_sentiment]{sentopics_sentiment()}}
+for individual document scores.}
 
 \item{rolling_window}{if greater than 1, determines the rolling window to
 compute a moving average of sentiment. The rolling window is based on the

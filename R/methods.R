@@ -451,6 +451,8 @@ plot.sentopicsmodel <- function(x, nWords = 15, layers = 3, sort = FALSE, ...) {
 #'
 #' @inheritParams chains_distances
 #'
+#' @param x a `multi_chains` object containing at least three chains, obtained
+#'   with [`fit()`][fit.sentopicsmodel] and `nChains >= 3`.
 #' @param ... not used
 #' @seealso [chains_distances()] [cmdscale()]
 #'

@@ -12,9 +12,8 @@
 )
 }
 \arguments{
-\item{x}{a valid \code{multi_chains} object, obtained through the estimation of a
-topic model using \code{\link[=fit.sentopicsmodel]{fit()}} and the argument
-\code{nChains} greater than \code{1}.}
+\item{x}{a \code{multi_chains} object containing at least three chains, obtained
+with \code{\link[=fit.sentopicsmodel]{fit()}} and \code{nChains >= 3}.}
 
 \item{...}{not used}
 

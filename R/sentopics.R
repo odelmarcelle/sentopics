@@ -154,17 +154,18 @@ NULL
 
 #' Regression dataset based on Picault & Renault (2017)
 #'
-#' @description A regression dataset built to partially replicate the result of
-#'   Picault & Renault. This dataset contains, for each press conference
-#'   published after 2000:
+#' @description A regression dataset for partially replicating the results of
+#'   Picault & Renault (2017). It covers 238 ECB press conferences from
+#'   5 January 2000 to 16 December 2021 and includes the following variables.
 #'
 #'   - The Main Refinancing Rate (MRR) of the ECB set following the press
 #'   conference
 #'   - The change in the MRR following the press conference
 #'   - The change in the MRR observed at the previous press conference
 #'   - The Bloomberg consensus on the announced MRR
-#'   - The Surprise brought by the announcement, computed as the Bloomberg
-#'   consensus minus the MRR following the conference
+#'   - The announcement surprise (`Surprise`), computed as
+#'   `MRR_t - Bloomberg_consensus`. The five observations with missing
+#'   consensus have a recorded surprise of zero.
 #'   - The EURO STOXX 50 return on the day of the press conference
 #'   - The EURO STOXX 50 return on the day preceding the announcement
 #'

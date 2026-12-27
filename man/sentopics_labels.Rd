@@ -26,7 +26,7 @@ a character vector of topic/sentiment labels.
 \description{
 Extract or replace the labels of a \code{sentopicsmodel}. The replaced
 labels will appear in most functions dealing with the output of the
-\code{sentomicmodel}.
+\code{sentopicsmodel}.
 }
 \examples{
 # by default, sentopics_labels() generate standard topic names

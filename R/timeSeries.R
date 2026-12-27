@@ -465,7 +465,7 @@ sentopics_date <- function(x, include_docvars = FALSE) {
 #' @inheritParams sentopics_sentiment
 #' @description Extract or replace the labels of a `sentopicsmodel`. The replaced
 #'   labels will appear in most functions dealing with the output of the
-#'   `sentomicmodel`.
+#'   `sentopicsmodel`.
 #' @param flat if FALSE, return a list of dimension labels instead of a
 #'   character vector.
 #' @export
@@ -595,6 +595,9 @@ sentopics_labels <- function(x, flat = TRUE) {
 #'
 #' @param x a [LDA()], [JST()] or [rJST()] model populated with internal dates
 #'   and/or internal sentiment.
+#' @param period the period over which to average document sentiment. Choose
+#'   `"year"`, `"quarter"`, `"month"` or `"day"`. Use [sentopics_sentiment()]
+#'   for individual document scores.
 #'
 #' @description Compute a sentiment time series based on the internal sentiment
 #'   and dates of a `sentopicsmodel`. The time series computation supports

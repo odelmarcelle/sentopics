@@ -7,7 +7,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-This vignette describes the most basic usage of the `sentopics` package by estimating an LDA model and analysis it's output. Two other vignettes, describing time series and topic models with sentiment are also available.
+This vignette shows how to estimate an LDA model with `sentopics` and interpret its output. See [Topical time series](Topical_time_series.html) to combine topic proportions with document dates and sentiment scores.
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
@@ -21,7 +21,7 @@ knitr::opts_chunk$set(
 
 # Data
 
-The package contains 290 monetary policy statements and related policy briefings from the European Central Bank, covering June 1998 to October 2026. Institutional communications unrelated to monetary policy, slide-only entries, podcast links and separate decision releases accompanying conference statements are excluded from this sample. For ease of use, the press conferences have been pre-processed into a `tokens` object from the `quanteda` package. (See [quanteda's introduction](https://quanteda.io/articles/quickstart.html#tokenizing-texts-1) for details on these objects). The press conferences also contains meta-data which can be accessed using `docvars()`.
+The package contains 290 monetary policy statements and related policy briefings from the European Central Bank, covering June 1998 to October 2026. Institutional communications unrelated to monetary policy, slide-only entries, podcast links and separate decision releases accompanying conference statements are excluded from this sample. The preprocessed texts are available as a `tokens` object, described in [quanteda's introduction to tokenization](https://quanteda.io/articles/quickstart.html#tokenizing-texts). Use `docvars()` to access the document metadata.
 
 The press conferences were obtained from [ECB's website](https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/html/index.en.html). The `get_ECB_press_conferences()` helper retrieves the indexed communications. Sample selection and preprocessing are documented in the [GitHub repository's data-preparation sources](https://github.com/odelmarcelle/sentopics/tree/master/data-raw), including the [exclusion list](https://github.com/odelmarcelle/sentopics/blob/master/data-raw/ECB_corpus_exclusions.csv). These source files are not installed with the package.
 
@@ -86,7 +86,7 @@ To ease the result analysis, we can rename the default topic labels using the `s
 
 ```{r}
 sentopics_labels(lda) <- list(
-  topic = c("Inflation", "Fiscal policy", "Governing council", "Financial sector", "Uncertainty")
+  topic = c("Monetary policy", "Inflation", "Money and credit", "Fiscal policy", "ECB communications")
 )
 head(coef(lda)$theta)
 plot_top_words(lda) + ggplot2::theme_grey(base_size = 9)
@@ -97,15 +97,15 @@ Besides modifying topic labels, it is also possible to merge topics into a great
 
 ```{r}
 merged <- merge_topics(lda, list(
-  `Big big thematic` = c(1, 3:5),
-  `Fical policy` = 2
+  `Other topics` = c(1:3, 5),
+  `Fiscal policy` = 4
 ))
 merged
 ```
 
 Note that merging topics is only useful for presentation purpose. Using again `fit` on a model with merged topics will drastically change the results as the current state of the model does not results from a standard estimation with the merged set of parameters.
 
-Provided that the `plotly` package is installed, one can also directly use `plot()` on the estimated topic model to enjoy a dynamic view of topic proportions and their most probable words (presented as a screenshot hereafter to limit this vignette's size).
+With `plotly` installed, use `plot()` to explore topic proportions and the most probable words in each topic. This vignette shows a static version of the interactive chart.
 
 ```{r, eval=FALSE}
 plot(lda)
@@ -117,7 +117,7 @@ suppressWarnings({
 })
 ```
 
-```{r include=FALSE}
+```{r echo=FALSE}
 knitr::include_graphics("plotly1.svg")
 ```
 

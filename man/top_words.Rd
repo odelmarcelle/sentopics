@@ -76,15 +76,14 @@ probability in all topics using the following score:
 topic \eqn{k}, vocabulary word \eqn{v} and number of topics \eqn{K}.
 
 \code{"FREX"} implements the re-ranking method from Bischof and Airoldi
-(2012). This method used the weight \eqn{w} to balance between
-topic-word probability and topic exclusivity using the following
-score:
+(2012). The weight \eqn{w} balances topic exclusivity and topic-word
+probability. For word \eqn{v} in topic \eqn{k}, the score is
 \deqn{\text{FREX}_{k,v}=\left(\frac{w}{\text{ECDF}\left(
-  \frac{\phi_{k,v}}{\sum_{j=1}^K\phi_{k,v}}\right)}
-  + \frac{1-w}{\text{ECDF}\left(\phi_{k,v}\right)} \right)^{-1},} for
-topic \eqn{k}, vocabulary word \eqn{v}, number of topics \eqn{K} and
-weight \eqn{w}, where \eqn{\text{ECDF}} is the empirical cumulative
-distribution function.
+  \frac{\phi_{k,v}}{\sum_{j=1}^K\phi_{j,v}}\right)}
+  + \frac{1-w}{\text{ECDF}\left(\phi_{k,v}\right)} \right)^{-1},}
+where \eqn{\text{ECDF}} is the empirical cumulative distribution
+function. In this formula, \eqn{K} counts topics for LDA and
+topic-sentiment combinations for JST and rJST.
 }
 \examples{
 model <- LDA(ECB_press_conferences_tokens)

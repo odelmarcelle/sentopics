@@ -42,15 +42,14 @@
 #'   topic \eqn{k}, vocabulary word \eqn{v} and number of topics \eqn{K}.
 #'
 #'   `"FREX"` implements the re-ranking method from Bischof and Airoldi
-#'   (2012). This method used the weight \eqn{w} to balance between
-#'   topic-word probability and topic exclusivity using the following
-#'   score:
+#'   (2012). The weight \eqn{w} balances topic exclusivity and topic-word
+#'   probability. For word \eqn{v} in topic \eqn{k}, the score is
 #'   \deqn{\text{FREX}_{k,v}=\left(\frac{w}{\text{ECDF}\left(
-#'   \frac{\phi_{k,v}}{\sum_{j=1}^K\phi_{k,v}}\right)}
-#'   + \frac{1-w}{\text{ECDF}\left(\phi_{k,v}\right)} \right)^{-1},} for
-#'   topic \eqn{k}, vocabulary word \eqn{v}, number of topics \eqn{K} and
-#'   weight \eqn{w}, where \eqn{\text{ECDF}} is the empirical cumulative
-#'   distribution function.
+#'   \frac{\phi_{k,v}}{\sum_{j=1}^K\phi_{j,v}}\right)}
+#'   + \frac{1-w}{\text{ECDF}\left(\phi_{k,v}\right)} \right)^{-1},}
+#'   where \eqn{\text{ECDF}} is the empirical cumulative distribution
+#'   function. In this formula, \eqn{K} counts topics for LDA and
+#'   topic-sentiment combinations for JST and rJST.
 #'
 #'
 #' @references Blei, DM. and Lafferty, JD. (2009). [Topic
@@ -453,8 +452,7 @@ chains_distances <- function(
 
 #' Compute scores of topic models (chains)
 #'
-#' Compute various scores (log likelihood, coherence) for a list of topic
-#' models.
+#' Compute the log-likelihood and mean topic coherence of each chain.
 #'
 #' @param x a valid `multi_chains` object, obtained through the estimation of a
 #'   topic model using \code{\link[=fit.sentopicsmodel]{fit()}} and the argument
@@ -466,16 +464,26 @@ chains_distances <- function(
 #'   default windows by providing an integer or `"boolean"` to this argument,
 #'   determining a new window size for all measures.
 #'
-#' @return A `data.table` with some statistics about each chain. For the
-#'   coherence metrics, the value shown is the mean coherence across all topics
-#'   of a chain
+#' @return A [data.table::data.table] with one row per chain in input order.
+#'   The character column `chain` contains the chain names or, for unnamed
+#'   input, `"chain1"`, `"chain2"` and so on. The four score columns are numeric.
 #'
-#' @inheritSection fit.sentopicsmodel Parallelism
+#'   * `logLikelihood` is the log-likelihood at the last iteration.
+#'   * `max_logLikelihood` is the highest evaluated log-likelihood, including
+#'     the last iteration.
+#'   * `C_NPMI` and `C_V` are the mean [coherence()] scores across topics.
+#'
+#' @section Parallelism:
+#'   If **future.apply** is installed, chains are scored using
+#'   [future.apply::future_lapply()] with the strategy set by [future::plan()].
+#'   Otherwise, chains are scored sequentially.
 #'
 #' @examples
 #' model <- LDA(ECB_press_conferences_tokens[1:10])
 #' model <- fit(model, 10, nChains = 5)
-#' chains_scores(model, window = 5)
+#' scores <- chains_scores(model, window = 5)
+#' scores
+#' scores$chain[which.max(scores$C_V)]
 #' chains_scores(model, window = "boolean")
 #'
 #' # -- Parallel computation --
@@ -493,8 +501,7 @@ chains_scores <- function(x, window = NULL, nWords = 10) {
     stop("Please provide a correct multi_chains object")
   }
 
-  ## CMD check
-  name <- NULL
+  if (!length(x)) stop("No chains to score.", call. = FALSE)
 
   if (is.null(window)) {
     NPMIsW <- computeNPMI(x$tokens, 110)
@@ -505,6 +512,7 @@ chains_scores <- function(x, window = NULL, nWords = 10) {
 
   # avoid copying base to each chain # could be further optimized
   x <- as.list(x, copy = FALSE)
+  if (is.null(names(x))) names(x) <- paste0("chain", seq_along(x))
 
   FUN <- function(x) {
     multLikelihood <- get("multLikelihood", envir = getNamespace("sentopics"))
@@ -514,29 +522,20 @@ chains_scores <- function(x, window = NULL, nWords = 10) {
     }
     evaluatedLikelihoods <- x$logLikelihood[!is.na(x$logLikelihood)]
 
-    score <- data.table::data.table(
-      # name = name,
+    list(
       logLikelihood = logLikelihood,
-      max_logLikelihood = max(c(evaluatedLikelihoods, logLikelihood))
+      max_logLikelihood = max(c(evaluatedLikelihoods, logLikelihood)),
+      C_NPMI = mean(sentopics::coherence(
+        x, nWords, method = "C_NPMI", NPMIs = NPMIs10
+      )),
+      C_V = mean(sentopics::coherence(
+        x, nWords, method = "C_V", NPMIs = NPMIsW
+      ))
     )
-    ## Coherence measures
-    score$C_NPMI <- mean(sentopics::coherence(
-      x,
-      nWords,
-      method = "C_NPMI",
-      NPMIs = NPMIs10
-    ))
-    score$C_V <- mean(sentopics::coherence(
-      x,
-      nWords,
-      method = "C_V",
-      NPMIs = NPMIsW
-    ))
-    score
   }
-  if (requireNamespace("future.apply", quietly = TRUE)) {
+  scores <- if (requireNamespace("future.apply", quietly = TRUE)) {
     environment(FUN) <- globalenv()
-    chains_scores <- future.apply::future_sapply(
+    future.apply::future_lapply(
       x,
       FUN,
       future.seed = FALSE,
@@ -547,8 +546,8 @@ chains_scores <- function(x, window = NULL, nWords = 10) {
       )
     )
   } else {
-    chains_scores <- sapply(x, FUN)
+    lapply(x, FUN)
   }
 
-  t(chains_scores)
+  data.table::rbindlist(scores, idcol = "chain")
 }

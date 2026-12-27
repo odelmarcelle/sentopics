@@ -1,3 +1,25 @@
+test_that("chain scores preserve chain names and order in a data.table", {
+  model <- fit(LDA(ECB_press_conferences_tokens[1:10], K = 2), 3,
+    nChains = 2, seed = 42, displayProgress = FALSE)
+  selected <- model[2:1]
+  names(selected) <- c("second", "first")
+  scores <- chains_scores(selected, nWords = 4, window = "boolean")
+
+  expect_s3_class(scores, "data.table")
+  expect_named(scores, c("chain", "logLikelihood", "max_logLikelihood", "C_NPMI", "C_V"))
+  expect_identical(scores$chain, names(selected))
+  expect_true(all(vapply(scores[, -1], is.numeric, logical(1))))
+  expect_equal(scores$logLikelihood, summary(selected)$chains$logLik)
+  expected_max <- vapply(as.list(selected), function(x) max(x$logLikelihood), numeric(1))
+  expect_equal(scores$max_logLikelihood, unname(expected_max))
+
+  single <- chains_scores(selected[2], nWords = 4, window = "boolean")
+  expect_equal(single, scores[2, ])
+  unnamed <- chains_scores(unname(model), nWords = 4, window = "boolean")
+  expect_identical(unnamed$chain, names(model))
+  expect_error(chains_scores(model[0]), "No chains to score")
+})
+
 test_that("chain scores use each coherence metric's default window", {
   if (requireNamespace("future", quietly = TRUE)) {
     old_plan <- future::plan(future::sequential)
@@ -19,7 +41,7 @@ test_that("chain scores use each coherence metric's default window", {
       expected <- vapply(chains, function(chain) {
         mean(coherence(chain, nWords = 4, method = method, window = window))
       }, numeric(1))
-      expect_equal(unname(unlist(scores[, method])), unname(expected))
+      expect_equal(scores[[method]], unname(expected))
     }
   }
   expect_false(isTRUE(all.equal(

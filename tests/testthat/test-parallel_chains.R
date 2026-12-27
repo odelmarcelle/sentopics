@@ -343,6 +343,9 @@ test_that("scores & distances works", {
       window = "boolean"
     )
   )
+  expect_s3_class(scores, "data.table")
+  expect_identical(scores$chain, names(generated_sentopicsmodel))
+  expect_equal(scores$logLikelihood, summary(generated_sentopicsmodel)$chains$logLik)
   expect_false(anyNA(scores))
   expect_silent(
     euclidean_distances <- chains_distances(generated_sentopicsmodel)

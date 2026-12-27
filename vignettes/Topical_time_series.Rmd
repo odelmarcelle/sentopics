@@ -52,29 +52,19 @@ plot(xts_sent)
 
 Estimating the topic model will allow enriching this sentiment series with topical content. The model should be estimated until it returns satisfactory topics. Labeling the topics facilitates the subsequent analysis.
 
-```{r eval = FALSE}
+```{r}
 lda <- fit(lda, 1000)
 sentopics_labels(lda) <- list(
   topic = c(
-    "Economic growth & Inflation", "Banking", "Payment services",
-    "European single market", "Monetary policy & Negative rate",
-    "Monetary policy & Price stability", "Others", "Banking supervision",
-    "Financial markets"
+    "Asset purchases and refinancing", "Interest rates", "Inflation",
+    "Economic growth", "Money and credit", "Risks to growth",
+    "Fiscal policy and reforms", "Euro area developments", "ECB communications"
   )
 )
-plot(lda)
 ```
 
-```{r include=FALSE}
-lda <- fit(lda, 1000)
-sentopics_labels(lda) <- list(
-  topic = c(
-    "Economic growth & Inflation", "Banking", "Payment services",
-    "European single market", "Monetary policy & Negative rate",
-    "Monetary policy & Price stability", "Others", "Banking supervision",
-    "Financial markets"
-  )
-)
+```{r eval = FALSE}
+plot(lda)
 ```
 
 ```{r eval = FALSE, include=FALSE}

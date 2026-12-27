@@ -20,25 +20,32 @@ determining a new window size for all measures.}
 \code{\link[=coherence]{coherence()}}.}
 }
 \value{
-A \code{data.table} with some statistics about each chain. For the
-coherence metrics, the value shown is the mean coherence across all topics
-of a chain
+A \link[data.table:data.table]{data.table::data.table} with one row per chain in input order.
+The character column \code{chain} contains the chain names or, for unnamed
+input, \code{"chain1"}, \code{"chain2"} and so on. The four score columns are numeric.
+\itemize{
+\item \code{logLikelihood} is the log-likelihood at the last iteration.
+\item \code{max_logLikelihood} is the highest evaluated log-likelihood, including
+the last iteration.
+\item \code{C_NPMI} and \code{C_V} are the mean \code{\link[=coherence]{coherence()}} scores across topics.
+}
 }
 \description{
-Compute various scores (log likelihood, coherence) for a list of topic
-models.
+Compute the log-likelihood and mean topic coherence of each chain.
 }
 \section{Parallelism}{
- When \code{nChains > 1}, the function can take advantage of
-\link[future.apply:future_lapply]{future.apply::future_lapply} (if installed) to spread the computation over
-multiple processes. This requires the specification of a parallel strategy
-using \code{\link[future:plan]{future::plan()}}. See the examples below.
+
+If \strong{future.apply} is installed, chains are scored using
+\code{\link[future.apply:future_lapply]{future.apply::future_lapply()}} with the strategy set by \code{\link[future:plan]{future::plan()}}.
+Otherwise, chains are scored sequentially.
 }
 
 \examples{
 model <- LDA(ECB_press_conferences_tokens[1:10])
 model <- fit(model, 10, nChains = 5)
-chains_scores(model, window = 5)
+scores <- chains_scores(model, window = 5)
+scores
+scores$chain[which.max(scores$C_V)]
 chains_scores(model, window = "boolean")
 
 # -- Parallel computation --

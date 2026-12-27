@@ -68,10 +68,20 @@ test_that("plain and document-level series skip unused optional packages", {
   }
 })
 
+test_that("plots and chain diagnostics require fitted models", {
+  model <- LDA(quanteda::tokens(c("a b", "b c")), K = 2)
+  chains <- fit(model, 0, nChains = 3, displayProgress = FALSE)
+  expect_error(plot(model), "Estimate the model with fit()", fixed = TRUE)
+  for (fn in list(plot, chains_scores, chains_distances)) {
+    expect_error(fn(chains), "Estimate all chains with fit()", fixed = TRUE)
+    expect_error(fn(chains["missing"]), "Missing chain")
+  }
+})
+
 test_that("installation hints pass all missing packages as one vector", {
   skip_if(packageVersion("testthat") < "3.2.0")
+  model <- fit(LDA(quanteda::tokens("a b")), 1, displayProgress = FALSE)
   local_mocked_bindings(missingSuggets = identity, .package = "sentopics")
-  model <- LDA(quanteda::tokens("a b"))
   expect_error(
     get_ECB_speeches(compute_sentiment = FALSE),
     'install.packages(c("textcat", "stringr"))', fixed = TRUE

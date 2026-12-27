@@ -21,6 +21,14 @@
 
 * Improved conversion utilities
 
+* Report unfitted models before plotting, scoring or comparing chains.
+
+* Reject missing or invalid document dates. `sentiment_series()` now reports
+  an error if the scaling period has fewer than two observations or no
+  variation in sentiment. Use `scale = FALSE` to return the unscaled series.
+
+* Speed up `C_NPMI` coherence by ranking words once per call.
+
 * Compute `C_V` coherence using only the top words of each topic as context
   dimensions. This can change topic and chain rankings.
 

@@ -50,8 +50,9 @@ LDA <- function(x, K = 5, alpha = 1, beta = 0.01) {
 #' @param x tokens object containing the texts or a fitted [LDA()] model.
 #' @param K the number of topics
 #' @param S the number of sentiments
-#' @param alpha the hyperparameter of topic-document distribution
-#' @param gamma the hyperparameter of sentiment-document distribution
+#' @param alpha Dirichlet prior on the topic proportions of each document.
+#' @param gamma Dirichlet prior on the sentiment proportions of each document
+#'   conditional on topic.
 #' @param alphaCycle integer specifying the cycle size between two updates of
 #'   the hyperparameter alpha
 #' @param gammaCycle integer specifying the cycle size between two updates of
@@ -233,6 +234,9 @@ rJST.LDA <- function(x, lexicon = NULL, S = 3, gamma = 5, ...) {
 #'
 #' @inherit sentopicsmodel params author note
 #' @inheritParams rJST
+#' @param gamma Dirichlet prior on the sentiment proportions of each document.
+#' @param alpha Dirichlet prior on the topic proportions of each document
+#'   conditional on sentiment.
 #' @return `r roxygen_sentopicsmodel_return("JST")`
 #' @export
 #' @seealso Fitting a model: \code{\link[=fit.sentopicsmodel]{fit()}},

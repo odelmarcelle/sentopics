@@ -338,6 +338,9 @@ print.summary.multi_chains <- function(x, ...) {
 #' plot(lda, layers = 1)
 ## TODO: add other methods than probability?
 plot.sentopicsmodel <- function(x, nWords = 15, layers = 3, sort = FALSE, ...) {
+  if (x$it < 1) {
+    stop("Estimate the model with fit() before plotting.", call. = FALSE)
+  }
   mis <- missingSuggets(c("plotly", "RColorBrewer"))
   if (length(mis) > 0) {
     stop(
@@ -486,6 +489,7 @@ plot.multi_chains <- function(
     "invariantEuclidean"
   )
 ) {
+  check_fitted_chains(x)
   if (attr(x, "nChains") < 3) {
     stop("At least 3 chains are required for proper plotting.")
   }

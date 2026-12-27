@@ -359,6 +359,20 @@ coherence.sentopicsmodel <- function(
 }
 
 
+check_fitted_chains <- function(x) {
+  if (!inherits(x, "multi_chains")) {
+    stop("Please provide a correct multi_chains object")
+  }
+  for (chain in unclass(x)) {
+    if (is.null(chain)) {
+      stop("Missing chain. Check the selected chain names or indices.", call. = FALSE)
+    }
+    if (!isTRUE(chain$it > 0)) {
+      stop("Estimate all chains with fit() first.", call. = FALSE)
+    }
+  }
+}
+
 #' Distances between topic models (chains)
 #'
 #' @author Olivier Delmarcelle
@@ -417,10 +431,7 @@ chains_distances <- function(
   ),
   ...
 ) {
-  if (!inherits(x, "multi_chains")) {
-    stop("Please provide a correct multi_chains object")
-  }
-
+  check_fitted_chains(x)
   x <- as.sentopicsmodel(x)
   # avoid copying base to each chain
   x <- as.list(x, copy = FALSE)
@@ -494,10 +505,7 @@ chains_distances <- function(
 #'
 #' @export
 chains_scores <- function(x, window = NULL, nWords = 10) {
-  if (!inherits(x, "multi_chains")) {
-    stop("Please provide a correct multi_chains object")
-  }
-
+  check_fitted_chains(x)
   if (!length(x)) stop("No chains to score.", call. = FALSE)
 
   if (is.null(window)) {

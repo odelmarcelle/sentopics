@@ -72,6 +72,45 @@ test_that("sentiment works", {
   expect_true(all(is.finite(sent$.sentiment)))
 })
 
+test_that("dates are validated after conversion and when read from tokens", {
+  toks <- quanteda::tokens(c("a b", "b c"))
+  model <- LDA(toks)
+  dates <- c("2024-01-01", "invalid")
+  for (value in list(dates, as.Date("2024-01-01") + c(0, Inf), as.Date(character()))) {
+    expect_error(sentopics_date(model) <- value, "invalid document dates")
+  }
+  toks$.date <- dates
+  model <- LDA(toks)
+  expect_error(sentopics_date(model), "invalid document dates")
+  expect_error(
+    sentopics_date(model, include_docvars = TRUE), "invalid document dates"
+  )
+
+  toks$.date <- as.POSIXct("2024-01-01 10:00:00", tz = "UTC") + c(0, 3600)
+  model <- LDA(toks)
+  expect_identical(sentopics_date(model, include_docvars = TRUE)$.date, toks$.date)
+  expect_identical(sentopics_date(model)$.date, as.Date(toks$.date))
+})
+
+test_that("scaling needs variation within the scaling period", {
+  model <- LDA(quanteda::tokens(c("a b", "b c", "c d")))
+  sentopics_date(model) <- as.Date("2024-01-01") + 0:2
+  sentopics_sentiment(model) <- rep(1, 3)
+  expect_error(
+    sentiment_series(model, "day", as.xts = FALSE), "Could not scale sentiment"
+  )
+  expect_false(".sentiment_scaled" %in% names(docvars(model)))
+  raw <- sentiment_series(model, "day", scale = FALSE, as.xts = FALSE)
+  expect_equal(raw$sentiment, rep(1, 3))
+
+  sentopics_sentiment(model) <- 1:3
+  expect_error(
+    sentiment_series(model, "day", scaling_period = rep("2024-01-01", 2),
+                     as.xts = FALSE),
+    "Could not scale sentiment"
+  )
+})
+
 test_that("date works", {
   expect_error(sentopics_date(jst), "No dates stored")
 

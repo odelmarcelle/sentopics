@@ -27,9 +27,10 @@ neighboring polarity words to remain in \code{x}; see \link{LoughranMcDonald}.}
 
 \item{K}{the number of topics}
 
-\item{gamma}{the hyperparameter of sentiment-document distribution}
+\item{gamma}{Dirichlet prior on the sentiment proportions of each document.}
 
-\item{alpha}{the hyperparameter of topic-document distribution}
+\item{alpha}{Dirichlet prior on the topic proportions of each document
+conditional on sentiment.}
 
 \item{beta}{the hyperparameter of vocabulary distribution}
 

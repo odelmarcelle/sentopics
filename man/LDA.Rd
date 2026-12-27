@@ -11,7 +11,7 @@ LDA(x, K = 5, alpha = 1, beta = 0.01)
 
 \item{K}{the number of topics}
 
-\item{alpha}{the hyperparameter of topic-document distribution}
+\item{alpha}{Dirichlet prior on the topic proportions of each document.}
 
 \item{beta}{the hyperparameter of vocabulary distribution}
 }

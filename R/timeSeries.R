@@ -404,6 +404,14 @@ sentopics_sentiment <- function(
   x
 }
 
+as_document_dates <- function(value) {
+  dates <- as.Date(value)
+  if (!length(dates) || any(!is.finite(dates))) {
+    stop("Missing or invalid document dates are not allowed.", call. = FALSE)
+  }
+  dates
+}
+
 #' Internal date
 #' @author Olivier Delmarcelle
 #' @family sentopics helpers
@@ -437,10 +445,11 @@ sentopics_date <- function(x, include_docvars = FALSE) {
       "No dates stored internally. Please add dates to the documents by either\n\t1: ensuring the presence of a '.date' docvars in the dfm or tokens object used to create the model.\n\t2: using `sentopics_date(x) <- value` to register a vector of Dates in the topic model object."
     )
   }
+  dates <- as_document_dates(docvars$.date)
   if (include_docvars) {
     res <- docvars_with_id(x$tokens, ".date")
   } else {
-    res <- data.table(.id = names(x$tokens), .date = as.Date(docvars$`.date`))
+    res <- data.table(.id = names(x$tokens), .date = dates)
   }
   res[]
 }
@@ -453,8 +462,8 @@ sentopics_date <- function(x, include_docvars = FALSE) {
       "Replacement of internal date is only possible for topic models of package `sentopics`"
     )
   }
-  if (anyNA(value)) {
-    stop("NA date not allowed.")
+  if (!is.null(value)) {
+    value <- as_document_dates(value)
   }
 
   docvars <- attr(x$tokens, "docvars")
@@ -462,12 +471,7 @@ sentopics_date <- function(x, include_docvars = FALSE) {
     message("Replacing existing '.date' docvars")
   }
 
-  if (!is.null(value)) {
-    x$tokens$`.date` <- as.Date(value)
-  }
-  if (is.null(value)) {
-    x$tokens$`.date` <- NULL
-  }
+  x$tokens$`.date` <- value
 
   # Scaling with new dates must not update the parent chain's cache.
   attr(x$tokens, "sentiment_cache") <- NULL
@@ -776,6 +780,9 @@ sentiment_series <- function(
       )
     ]
 
+    if (!all(is.finite(params)) || params["sigma"] == 0) {
+      stop("Could not scale sentiment", call. = FALSE)
+    }
     res[, sentiment := (sentiment - params["mu"]) / params["sigma"]]
     ## Add scaled sentiment at the document level by reference
     {

@@ -1,5 +1,15 @@
 context("Tests for coherence metrics")
 
+test_that("C_NPMI uses the top words for each topic and sentiment pair", {
+  model <- sentopicsmodel(quanteda::tokens("a b c"), L1 = 2, L2 = 2)
+  model <- fit(model, 1, displayProgress = FALSE)
+  model$phi[] <- c(.6, .3, .1, .6, .1, .3, .1, .6, .3, .3, .6, .1)
+  npmi <- matrix(c(1, .2, -.4, .2, 1, .5, -.4, .5, 1), 3,
+                 dimnames = list(1:3, 1:3))
+  scores <- coherence(model, 2, "C_NPMI", NPMIs = npmi)
+  expect_equal(unname(scores), matrix(c(.2, .5, -.4, .2), 2))
+})
+
 test_that("C_V uses only the top words as context dimensions", {
   model <- fit(LDA(quanteda::tokens("a b c d"), K = 2), 1, displayProgress = FALSE)
   model$phi[,] <- c(.4, .3, .2, .1, .1, .4, .3, .2)

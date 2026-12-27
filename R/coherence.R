@@ -132,19 +132,12 @@ C_NPMI <- function(
   )
   names(dimnames(coherence)) <- c(params$L1_name, params$L2_name)
 
-  for (t in 1:length(topics)) {
-    for (s in 1:length(sentiments)) {
-      top <- top_words_dt(x, nWords, top_method)
-      if (is.null(top$L2)) {
-        top$L2 <- 1
-      }
-      top <- merge(
-        top[L1 == topics[t] & L2 == sentiments[s]],
-        x$vocabulary,
-        by.x = "word",
-        by.y = "word"
-      )
-      sub <- NPMIs[as.character(top$index), as.character(top$index)]
+  tops <- merge(top_words_dt(x, nWords, top_method), x$vocabulary, by = "word")
+  for (t in seq_along(topics)) {
+    for (s in seq_along(sentiments)) {
+      top <- tops[L1 == topics[t] & L2 == sentiments[s]]
+      ids <- as.character(top$index)
+      sub <- NPMIs[ids, ids, drop = FALSE]
 
       coherence[t, s] <- mean(sub[upper.tri(sub)])
     }

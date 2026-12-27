@@ -108,9 +108,12 @@ top_words <- function(
   switch(
     output,
     "matrix" = {
-      res <- matrix(top$word, nrow = nWords)
-      tmp <- top$L2 + (x$L2) * (top$L1 - 1)
-      colnames(res) <- create_labels(x, class)[unique(tmp)]
+      group <- top$L2 + x$L2 * (top$L1 - 1)
+      groups <- unique(group)
+      rank <- data.table::rowid(group)
+      res <- matrix(NA_character_, min(nWords, nrow(x$vocabulary)), length(groups))
+      res[cbind(rank, match(group, groups))] <- top$word
+      colnames(res) <- create_labels(x, class)[groups]
       res
     },
     "plot" = ,
@@ -424,9 +427,16 @@ chains_distances <- function(
   x <- as.sentopicsmodel(x)
   # avoid copying base to each chain
   x <- as.list(x, copy = FALSE)
+  attr(x, "nChains") <- length(x)
 
   method <- match.arg(method)
-  switch(
+  labels <- names(x)
+  if (is.null(labels)) labels <- as.character(seq_along(x))
+  if (length(x) < 2L) {
+    return(matrix(0, length(x), length(x), dimnames = list(labels, labels)))
+  }
+
+  distances <- switch(
     method,
     "cosine" = cosineDistances(x),
     "hellinger" = hellingerDistances(x),
@@ -436,6 +446,8 @@ chains_distances <- function(
     "invariantEuclidean" = invariantEuclideanOptim(x, ...),
     stop("Error in distance method")
   )
+  dimnames(distances) <- list(labels, labels)
+  distances
 }
 
 #' Compute scores of topic models (chains)

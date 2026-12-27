@@ -491,8 +491,8 @@ compute_PicaultRenault_scores <- function(
     remove_separators = FALSE
   )
   x <- quanteda::tokens_remove(x, " ")
-  x <- quanteda::tokens_wordstem(x)
   x <- quanteda::tokens_tolower(x)
+  x <- quanteda::tokens_wordstem(x)
   if (length(stopwords) > 0) {
     stopwords <- quanteda::char_wordstem(tolower(stopwords))
     x <- quanteda::tokens_remove(x, stopwords, valuetype = "fixed")
@@ -517,8 +517,8 @@ compute_PicaultRenault_scores <- function(
     quanteda::dfm_weight(dfm, weights = w)
   })
 
-  MP <- quanteda::as.dfm(weighted_dfms$mp_rest - weighted_dfms$mp_acco)
-  # MP <- MP/sum(Reduce(`+`, weighted_dfms[c("mp_acco", "mp_neut", "mp_rest")]))
+  # Weight and scale the original dfm to retain parent and segment IDs.
+  MP <- quanteda::dfm_weight(dfm, weights = weight$mp_rest - weight$mp_acco)
   denom <- as.matrix(Reduce(
     `+`,
     weighted_dfms[c("mp_acco", "mp_neut", "mp_rest")]
@@ -530,14 +530,9 @@ compute_PicaultRenault_scores <- function(
   )
   ## Prevents 0 denominator
   denom$x[denom$x < sqrt(.Machine$double.eps)] <- sqrt(.Machine$double.eps)
-  MP <- as.matrix(MP)
-  for (i in seq_len(nrow(MP))) {
-    MP[i, ] <- MP[i, ] / denom[match(quanteda::docid(dfm)[i], denom$doc), ]$x
-  }
-  MP <- quanteda::as.dfm(MP)
-  quanteda::docvars(MP) <- quanteda::docvars(dfm)
+  MP <- MP / denom$x[match(quanteda::docid(dfm), denom$doc)]
 
-  EC <- quanteda::as.dfm(weighted_dfms$ec_posi - weighted_dfms$ec_nega)
+  EC <- quanteda::dfm_weight(dfm, weights = weight$ec_posi - weight$ec_nega)
   denom <- as.matrix(Reduce(
     `+`,
     weighted_dfms[c("ec_nega", "ec_neut", "ec_posi")]
@@ -549,12 +544,7 @@ compute_PicaultRenault_scores <- function(
   )
   ## Prevents 0 denominator
   denom$x[denom$x < sqrt(.Machine$double.eps)] <- sqrt(.Machine$double.eps)
-  EC <- as.matrix(EC)
-  for (i in seq_len(nrow(EC))) {
-    EC[i, ] <- EC[i, ] / denom[match(quanteda::docid(dfm)[i], denom$doc), ]$x
-  }
-  EC <- quanteda::as.dfm(EC)
-  quanteda::docvars(EC) <- quanteda::docvars(dfm)
+  EC <- EC / denom$x[match(quanteda::docid(dfm), denom$doc)]
 
   if (return_dfm) {
     return(list(MP = MP, EC = EC))

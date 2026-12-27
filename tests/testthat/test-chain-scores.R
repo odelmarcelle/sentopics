@@ -1,3 +1,29 @@
+test_that("chain subsets preserve dimensions, order and distance labels", {
+  chains <- fit(LDA(ECB_press_conferences_tokens[1:10], K = 2), 3,
+    nChains = 3, seed = 42, displayProgress = FALSE)
+  names(chains) <- c("first", "second", "third")
+  expect_identical(chains[], chains)
+  expect_error(chains[, 1])
+  expect_identical(attr(chains[-1], "nChains"), 2L)
+  expect_identical(attr(chains[c(TRUE, FALSE, TRUE)], "nChains"), 2L)
+  expect_error(chains_distances(chains["missing"]))
+  expect_error(chains_distances(chains[4]))
+  for (method in c("euclidean", "cosine", "hellinger", "naiveEuclidean",
+                   "minMax", "invariantEuclidean")) {
+    d <- chains_distances(chains, method)
+    expect_identical(dimnames(d), list(names(chains), names(chains)))
+    for (i in list(-1, c(TRUE, FALSE, TRUE), c("third", "first"), 2)) {
+      expect_equal(chains_distances(chains[i], method), d[i, i, drop = FALSE])
+    }
+    for (i in list(-1, c(TRUE, FALSE, TRUE))) {
+      legacy <- chains[i]
+      attr(legacy, "nChains") <- length(i) # Older subsets stored the index length.
+      expect_equal(chains_distances(legacy, method), d[i, i])
+    }
+  }
+  expect_identical(dim(chains_distances(chains[0])), c(0L, 0L))
+})
+
 test_that("chain scores preserve chain names and order in a data.table", {
   model <- fit(LDA(ECB_press_conferences_tokens[1:10], K = 2), 3,
     nChains = 2, seed = 42, displayProgress = FALSE)

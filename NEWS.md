@@ -19,6 +19,13 @@
 
 ### Other changes
 
+* Compute `C_V` coherence using only the top words of each topic as context
+  dimensions. This can change topic and chain rankings.
+
+* Lowercase text before stemming in `compute_PicaultRenault_scores()` so
+  capitalization no longer changes dictionary matches. With `return_dfm = TRUE`,
+  both dfms now retain parent document and segment IDs.
+
 * `sentopics_sentiment(x) <- value` now requires one finite number per
   document or `NULL` to remove sentiment.
 

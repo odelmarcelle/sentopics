@@ -561,7 +561,6 @@ hellingerDistances <- function(multi_chains) {
     distMatrix[cb[[i]][1], cb[[i]][2]] <- d
     distMatrix[cb[[i]][2], cb[[i]][1]] <- d
   }
-  dimnames(distMatrix) <- list(1:nChains, 1:nChains)
   distMatrix
 }
 
@@ -586,7 +585,6 @@ euclideanDistances <- function(multi_chains) {
     distMatrix[cb[[i]][1], cb[[i]][2]] <- d
     distMatrix[cb[[i]][2], cb[[i]][1]] <- d
   }
-  dimnames(distMatrix) <- list(1:nChains, 1:nChains)
   distMatrix
 }
 
@@ -610,7 +608,6 @@ naiveEuclideanDistances <- function(multi_chains) {
     distMatrix[cb[[i]][1], cb[[i]][2]] <- d
     distMatrix[cb[[i]][2], cb[[i]][1]] <- d
   }
-  dimnames(distMatrix) <- list(1:nChains, 1:nChains)
   distMatrix
 }
 
@@ -721,7 +718,6 @@ invariantEuclideanOptim <- function(
     distMatrix[cb[[i]][1], cb[[i]][2]] <- d
     distMatrix[cb[[i]][2], cb[[i]][1]] <- d
   }
-  dimnames(distMatrix) <- list(1:nChains, 1:nChains)
   distMatrix
 }
 
@@ -746,7 +742,6 @@ cosineDistances <- function(multi_chains) {
     distMatrix[cb[[i]][1], cb[[i]][2]] <- d
     distMatrix[cb[[i]][2], cb[[i]][1]] <- d
   }
-  dimnames(distMatrix) <- list(1:nChains, 1:nChains)
   distMatrix
 }
 
@@ -783,7 +778,6 @@ minMaxEuclidean <- function(multi_chains) {
     distMatrix[cb[[i]][1], cb[[i]][2]] <- d
     distMatrix[cb[[i]][2], cb[[i]][1]] <- d
   }
-  dimnames(distMatrix) <- list(1:nChains, 1:nChains)
   distMatrix
 }
 
@@ -1304,6 +1298,8 @@ makeVocabulary <- function(toks, dictionary, S) {
       stop("Dictionary error.")
     }
 
+    # Only matches across different categories are ambiguous.
+    matches <- lapply(matches, unique)
     types_lex <- rep(NA, length(quanteda::types(toks)))
     for (i in seq_along(matches)) {
       types_lex[matches[[i]]] <- i

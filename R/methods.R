@@ -1565,14 +1565,14 @@ coef.rJST <- function(object, ...) {
 
 #' @export
 `[.multi_chains` <- function(x, i, ...) {
+  if (missing(i) && ...length() == 0L) return(x)
   base <- attr(x, "base")
-  nChains <- length(i)
   rng <- attr(x, "rng")[i]
   containedClass <- attr(x, "containedClass")
   x <- NextMethod()
 
   attr(x, "base") <- base
-  attr(x, "nChains") <- nChains
+  attr(x, "nChains") <- length(x)
   attr(x, "rng") <- rng
   attr(x, "containedClass") <- containedClass
   # TODO : check attributes?

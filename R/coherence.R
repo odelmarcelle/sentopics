@@ -156,10 +156,15 @@ C_NPMI <- function(
 engine_CV <- function(NPMIs, top, weight = 1) {
   S <- segmentation(top, "set")
   similarity <- rep(0, length(S))
-  b <- colSums(NPMIs[as.character(S[[1]][[2]]), , drop = FALSE])
-  for (i in 1:length(S)) {
-    a <- colSums(NPMIs[as.character(S[[i]][[1]]), , drop = FALSE])
-    similarity[i] <- stats::as.dist(cosineSimilarity(cbind(a, b)))
+  words <- as.character(S[[1]][[2]])
+  b <- colSums(NPMIs[words, words, drop = FALSE])
+  # A zero context vector contributes no cosine similarity.
+  if (all(b == 0)) return(0)
+  for (i in seq_along(S)) {
+    a <- NPMIs[as.character(S[[i]][[1]]), words]
+    if (any(a != 0)) {
+      similarity[i] <- stats::as.dist(cosineSimilarity(cbind(a, b)))
+    }
   }
   if (length(weight) == 1) mean(similarity) else sum(similarity * weight)
 }

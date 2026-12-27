@@ -1,4 +1,27 @@
 context("Tests for coherence metrics")
+
+test_that("C_V uses only the top words as context dimensions", {
+  model <- fit(LDA(quanteda::tokens("a b c d"), K = 2), 1, displayProgress = FALSE)
+  model$phi[,] <- c(.4, .3, .2, .1, .1, .4, .3, .2)
+  npmi <- matrix(c(
+    1, .2, -.4, .8,
+    .2, 1, .3, .5,
+    -.4, .3, 1, -.1,
+    .8, .5, -.1, 1
+  ), 4, dimnames = list(1:4, 1:4))
+  expected <- vapply(list(1:3, 2:4), function(idx) {
+    context <- npmi[idx, idx]
+    center <- colMeans(context)
+    mean(apply(context, 1, function(v) {
+      sum(v * center) / sqrt(sum(v^2) * sum(center^2))
+    }))
+  }, numeric(1))
+  expect_equal(unname(coherence(model, 3, "C_V", NPMIs = npmi)), expected)
+
+  npmi[1, 2] <- npmi[2, 1] <- -1
+  expect_equal(unname(coherence(model, 2, "C_V", NPMIs = npmi)[1]), 0)
+})
+
 toks <- ECB_press_conferences_tokens[
   quanteda::ntoken(ECB_press_conferences_tokens) >= 110
 ]

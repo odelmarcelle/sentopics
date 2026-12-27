@@ -1,3 +1,16 @@
+test_that("matrix output keeps short word rankings in their own topics", {
+  model <- fit(LDA(quanteda::tokens("a b c d"), K = 2), 1, displayProgress = FALSE)
+  model$phi[,] <- c(.4, .3, .2, .1, .1, .2, .3, .4)
+  expected <- cbind(topic1 = letters[1:4], topic2 = letters[4:1])
+  expect_equal(top_words(model, 5, "probability", "matrix"), expected)
+  expect_equal(top_words(model, method = "probability", output = "matrix"), expected)
+  expected[4, 1] <- NA_character_
+  expect_equal(
+    top_words(model, 5, "probability", "matrix", subset = topic == 2 | word != "d"),
+    expected
+  )
+})
+
 test_that("FREX evaluates empirical CDFs at tied probabilities", {
   phi <- cbind(c(.1, .2, .7), c(.2, .4, .4))
   model <- list(phi = array(

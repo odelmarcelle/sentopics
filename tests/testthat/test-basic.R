@@ -33,6 +33,19 @@ test_that("tokens returns the stored tokens and forwards processing options", {
   )
 })
 
+test_that("only matches in different lexicon categories are ambiguous", {
+  lexicon <- quanteda::dictionary(list(
+    negative = c("bad", "both"),
+    positive = c("good*", "good", "both")
+  ))
+  input <- tokens("good goodness bad both none")
+  for (constructor in list(JST, rJST)) {
+    vocab <- constructor(input, lexicon = lexicon)$vocabulary
+    labels <- as.character(vocab$lexicon[match(input[[1]], vocab$word)])
+    expect_identical(labels, c("positive", "positive", "negative", NA, NA))
+  }
+})
+
 test_that("tokens preserves lexicon compounds when initializing a new model", {
   input <- tokens(c(d1 = "not good for growth", d2 = "good outlook"))
   jst <- JST(input, lexicon = LoughranMcDonald)

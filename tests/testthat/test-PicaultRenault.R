@@ -1,7 +1,9 @@
-test_that("stop words do not prevent Picault-Renault n-gram matches", {
+test_that("capitalization and stop words do not prevent Picault-Renault matches", {
   skip_on_cran()
   texts <- c(
     "risks price stability",
+    "RISKS TO PRICE STABILITY",
+    "Risks To Price Stability",
     paste("risks", c("a", "the", "an", "of", "to"), "price stability")
   )
   scores <- compute_PicaultRenault_scores(quanteda::corpus(texts))
@@ -16,6 +18,30 @@ test_that("stop words do not prevent Picault-Renault n-gram matches", {
     unname(scores),
     matrix(expected, nrow = length(texts), ncol = 2, byrow = TRUE)
   )
+})
+
+test_that("Picault-Renault dfms retain parent documents and segment numbers", {
+  skip_on_cran()
+  docs <- quanteda::corpus(c(
+    first = "Risks to price stability.\n\nUnmatched.",
+    second = "Unmatched.\n\nUnmatched.\n\nRisks to price stability."
+  ))
+  quanteda::docvars(docs, "source") <- c("a", "b")
+  paragraphs <- quanteda::corpus_reshape(docs, to = "paragraphs")
+  dfms <- compute_PicaultRenault_scores(paragraphs, return_dfm = TRUE)
+  scores <- compute_PicaultRenault_scores(paragraphs)
+
+  for (measure in c("MP", "EC")) {
+    x <- dfms[[measure]]
+    expect_identical(quanteda::docnames(x), quanteda::docnames(paragraphs))
+    expect_identical(quanteda::docid(x), quanteda::docid(paragraphs))
+    if ("segid" %in% getNamespaceExports("quanteda")) {
+      expect_identical(quanteda::segid(x), quanteda::segid(paragraphs))
+    }
+    expect_identical(quanteda::docvars(x), quanteda::docvars(paragraphs))
+    expect_equal(rowSums(as.matrix(x)), scores[, measure])
+    expect_equal(unname(scores[1, measure] / 2), unname(scores[5, measure] / 3))
+  }
 })
 
 test_that("Picault-Renault stop-word removal can be overridden", {

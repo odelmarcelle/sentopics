@@ -6,7 +6,7 @@ rJST <- rJST(toks, lexicon = LoughranMcDonald)
 test_that("rJST works", {
   expect_output(
     print(rJST),
-    "A reverse-JST model with 5 topics and 3 sentiments. Currently fitted by 0 Gibbs sampling iterations."
+    "A reverse-JST model with 5 topics and 3 sentiments. Not yet fitted."
   )
   tabl <- table(rJST$vocabulary$lexicon)
   expect_length(tabl, 3)

@@ -264,20 +264,17 @@ plot_top_words <- function(
 #'   estimated with \code{\link[=fit.sentopicsmodel]{fit()}}
 #' @param method the coherence method used.
 #' @param nWords the number of words in each topic used for evaluation.
-#' @param window optional. The maximum distance between two tokens to be
-#' considered *co-occurring* for the coherence measure. Distance is expressed in
-#'   token positions. If `NULL`, use the default window for each coherence
-#'   metric (10 for C_NPMI and 110 for C_V). Providing an integer or `"boolean"`
-#'   to this argument will override the default. If `"boolean"`, co-occurences
-#'   will simply take place if the two words are present in the same document.
-#'   This argument has no effect if the `NPMIs` argument is also provided.
-#' @param NPMIs optional NPMI matrix. If provided, skip the computation of NPMI
-#'   between words, substantially decreasing computing time.
+#' @param window Sliding window width in token positions, including padding.
+#'   Two tokens can co-occur up to `window - 1` positions apart. If `NULL`, the
+#'   width is 10 for C_NPMI and 110 for C_V. Shorter documents count as a
+#'   single window. Use `"boolean"` to count each whole document as one window.
+#'   Ignored when `NPMIs` is supplied.
+#' @param NPMIs Optional square matrix of normalized pointwise mutual information
+#'   to reuse across calls. Use vocabulary indices as row and column names
+#'   (e.g. `as.character(x$vocabulary$index)`). Include all selected top words.
 #'
 #' @return A vector or matrix containing the coherence score of each topic.
-#' @details Currently, only C_NPMI and C_V are documented. The implementation
-#'   follows Röder & al. (2015). For C_NPMI, the sliding window is 10 whereas it
-#'   is 110 for C_V.
+#' @details The implementation follows Röder et al. (2015).
 #'
 #' @references Röder, M., Both, A., & Hinneburg, A. (2015). [Exploring the Space
 #'   of Topic Coherence

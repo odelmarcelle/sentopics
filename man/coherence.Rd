@@ -20,16 +20,15 @@ estimated with \code{\link[=fit.sentopicsmodel]{fit()}}}
 
 \item{method}{the coherence method used.}
 
-\item{window}{optional. The maximum distance between two tokens to be
-considered \emph{co-occurring} for the coherence measure. Distance is expressed in
-token positions. If \code{NULL}, use the default window for each coherence
-metric (10 for C_NPMI and 110 for C_V). Providing an integer or \code{"boolean"}
-to this argument will override the default. If \code{"boolean"}, co-occurences
-will simply take place if the two words are present in the same document.
-This argument has no effect if the \code{NPMIs} argument is also provided.}
+\item{window}{Sliding window width in token positions, including padding.
+Two tokens can co-occur up to \code{window - 1} positions apart. If \code{NULL}, the
+width is 10 for C_NPMI and 110 for C_V. Shorter documents count as a
+single window. Use \code{"boolean"} to count each whole document as one window.
+Ignored when \code{NPMIs} is supplied.}
 
-\item{NPMIs}{optional NPMI matrix. If provided, skip the computation of NPMI
-between words, substantially decreasing computing time.}
+\item{NPMIs}{Optional square matrix of normalized pointwise mutual information
+to reuse across calls. Use vocabulary indices as row and column names
+(e.g. \code{as.character(x$vocabulary$index)}). Include all selected top words.}
 }
 \value{
 A vector or matrix containing the coherence score of each topic.
@@ -40,9 +39,7 @@ assesses the quality of estimated topics based on co-occurrences of words.
 For best results, consider cleaning the initial tokens object with \code{padding = TRUE}.
 }
 \details{
-Currently, only C_NPMI and C_V are documented. The implementation
-follows Röder & al. (2015). For C_NPMI, the sliding window is 10 whereas it
-is 110 for C_V.
+The implementation follows Röder et al. (2015).
 }
 \references{
 Röder, M., Both, A., & Hinneburg, A. (2015). \href{https://dl.acm.org/doi/10.1145/2684822.2685324}{Exploring the Space of Topic Coherence Measures}. In \emph{Proceedings

@@ -119,8 +119,8 @@ LDA <- as.LDA(lda, docs = AssociatedPress[1:20,])
 ## seededlda
 library("quanteda")
 library("seededlda")
-lda <- textmodel_lda(dfm(ECB_press_conferences_tokens),
-                     k = 6, max_iter = 100)
+dfmat <- dfm_remove(dfm(ECB_press_conferences_tokens), "") # remove padding
+lda <- textmodel_lda(dfmat, k = 6, max_iter = 100)
 LDA <- as.LDA(lda)
 
 ## keyATM

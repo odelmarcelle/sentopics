@@ -6,7 +6,7 @@ JST <- JST(toks, lexicon = LoughranMcDonald)
 test_that("JST works", {
   expect_output(
     print(JST),
-    "A JST model with 3 sentiments and 5 topics. Currently fitted by 0 Gibbs sampling iterations."
+    "A JST model with 3 sentiments and 5 topics. Not yet fitted."
   )
   tabl <- table(JST$vocabulary$lexicon)
   expect_length(tabl, 3)

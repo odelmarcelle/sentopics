@@ -32,8 +32,8 @@ The selection and reasons for exclusion are recorded in the
 \href{https://github.com/odelmarcelle/sentopics/blob/master/data-raw/ECB_corpus_exclusions.csv}{exclusion list}
 in the \href{https://github.com/odelmarcelle/sentopics/tree/master/data-raw}{GitHub repository's data-preparation sources}.
 These source files are not installed with the package.
-\code{\link[=get_ECB_press_conferences]{get_ECB_press_conferences()}} retrieves all indexed communications before
-this selection.
+The internal \code{\link[=get_ECB_press_conferences]{get_ECB_press_conferences()}} helper retrieves all indexed
+communications before this selection.
 }
 \examples{
 quanteda::docvars(ECB_press_conferences)

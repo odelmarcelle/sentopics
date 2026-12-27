@@ -6,6 +6,7 @@ sentopicsmodel <- sentopicsmodel(toks, lex = LoughranMcDonald)
 test_that("creating a sentopicsmodel works", {
   expect_true(check_integrity(sentopicsmodel, fast = FALSE))
   expect_s3_class(sentopicsmodel, "sentopicsmodel")
+  expect_output(print(sentopicsmodel), "Not yet fitted.")
 })
 
 sentopicsmodel <- fit(sentopicsmodel, 5, displayProgress = FALSE)

@@ -2,13 +2,13 @@ context("Test utils")
 
 test_that("virtualDocuments works", {
   toks <- ECB_press_conferences_tokens[1:10]
-  expect_warning(virtualDocuments(vD <- toks, window = 1000), "Some documents")
-  expect_equal(names(toks), unique(gsub("\\..*", "", names(vD))))
+  expect_warning(vD <- virtualDocuments(toks, window = 1000), "Some documents")
+  expect_identical(as.list(vD), as.list(toks))
   expect_silent(vD <- virtualDocuments(toks, window = 5))
   expect_equal(names(toks), unique(gsub("\\..*", "", names(vD))))
   expect_true(all(lengths(vD) == 5))
   expect_silent(vD <- virtualDocuments(toks, window = "boolean"))
-  expect_identical(c(unclass(toks)), c(unclass(toks)))
+  expect_identical(vD, toks)
 })
 
 test_that("as.tokens.dfm works", {

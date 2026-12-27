@@ -2,6 +2,7 @@
 % Please edit documentation in R/methods.R
 \name{fit.sentopicsmodel}
 \alias{fit.sentopicsmodel}
+\alias{fit}
 \alias{grow}
 \alias{fit.LDA}
 \alias{fit.rJST}

@@ -760,7 +760,8 @@ sentiment_series <- function(
   if (scale) {
     if (nrow(res) < 2) {
       stop(
-        "At least two periods are required to scale de series. Please the date range of documents or use a shorter period."
+        "At least two periods are required to scale the series. ",
+        "Use a wider date range, a shorter period or scale = FALSE."
       )
     }
     ## Set default parameter for scaling

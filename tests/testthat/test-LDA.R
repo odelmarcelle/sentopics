@@ -6,7 +6,7 @@ LDA <- LDA(toks)
 test_that("LDA works", {
   expect_output(
     print(LDA),
-    "An LDA model with 5 topics. Currently fitted by 0 Gibbs sampling iterations."
+    "An LDA model with 5 topics. Not yet fitted."
   )
   LDA <- fit(LDA, 2, displayProgress = FALSE)
   expect_true(check_integrity(LDA, fast = FALSE))

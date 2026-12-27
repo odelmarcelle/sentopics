@@ -46,8 +46,8 @@ NULL
 #' [exclusion list](https://github.com/odelmarcelle/sentopics/blob/master/data-raw/ECB_corpus_exclusions.csv)
 #' in the [GitHub repository's data-preparation sources](https://github.com/odelmarcelle/sentopics/tree/master/data-raw).
 #' These source files are not installed with the package.
-#' [get_ECB_press_conferences()] retrieves all indexed communications before
-#' this selection.
+#' The internal [get_ECB_press_conferences()] helper retrieves all indexed
+#' communications before this selection.
 #'
 #' @examples
 #' quanteda::docvars(ECB_press_conferences)
@@ -66,11 +66,11 @@ NULL
 #'   involved the following steps:
 #'
 #'   - Remove paragraphs with ten or fewer lexical tokens
-#'   - Removal of stop words
-#'   - Part-of-speech tagging, following which only nouns, proper nouns and
-#'   adjective were retained.
-#'   - Detection and merging of frequent compound words
-#'   - Frequency-based cleaning of rare and very common words
+#'   - Retain only nouns, proper nouns and adjectives
+#'   - Remove stop words
+#'   - Detect and merge frequent compound words
+#'   - Remove terms shorter than three characters or found in fewer than ten
+#'     paragraphs, exempting [LoughranMcDonald] terms from this last step
 #'
 #' @details Tokenization and part-of-speech tagging use **spacyr** 1.3.0 with
 #'   **spaCy** 3.8.7 and the English model `en_core_web_sm` 3.8.0.

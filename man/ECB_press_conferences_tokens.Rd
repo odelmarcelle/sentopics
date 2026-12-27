@@ -20,11 +20,11 @@ The pre-processed and tokenized version of the
 involved the following steps:
 \itemize{
 \item Remove paragraphs with ten or fewer lexical tokens
-\item Removal of stop words
-\item Part-of-speech tagging, following which only nouns, proper nouns and
-adjective were retained.
-\item Detection and merging of frequent compound words
-\item Frequency-based cleaning of rare and very common words
+\item Retain only nouns, proper nouns and adjectives
+\item Remove stop words
+\item Detect and merge frequent compound words
+\item Remove terms shorter than three characters or found in fewer than ten
+paragraphs, exempting \link{LoughranMcDonald} terms from this last step
 }
 }
 \details{

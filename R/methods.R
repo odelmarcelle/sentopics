@@ -21,6 +21,16 @@ sentopics_print_extend <- function(extended = FALSE, approximate = FALSE) {
   }
 }
 
+sentopics_fit_status <- function(iterations, approximate = FALSE) {
+  if (approximate) {
+    paste("Imported after", iterations, "iterations.\n")
+  } else if (iterations == 0) {
+    "Not yet fitted.\n"
+  } else {
+    paste("Currently fitted by", iterations, "Gibbs sampling iterations.\n")
+  }
+}
+
 #' Print method for sentopics models
 #'
 #' @description Print methods for **sentopics** models. Once per session (or
@@ -51,9 +61,8 @@ print.sentopicsmodel <- function(x, extended = FALSE, ...) {
     topics,
     "topics and",
     sentiments,
-    if (approximate) "sentiments. Imported after" else "sentiments. Currently fitted by",
-    x$it,
-    if (approximate) "iterations.\n" else "Gibbs sampling iterations.\n"
+    "sentiments.",
+    sentopics_fit_status(x$it, approximate)
   )
   if (getOption("sentopics_print_extended", TRUE) | extended) {
     sentopics_print_extend(extended, approximate)
@@ -70,9 +79,8 @@ print.rJST <- function(x, extended = FALSE, ...) {
     x$K,
     "topics and",
     x$S,
-    "sentiments. Currently fitted by",
-    x$it,
-    "Gibbs sampling iterations.\n"
+    "sentiments.",
+    sentopics_fit_status(x$it)
   )
   if (getOption("sentopics_print_extended", TRUE) | extended) {
     sentopics_print_extend(extended)
@@ -87,9 +95,8 @@ print.LDA <- function(x, extended = FALSE, ...) {
   cat(
     "An LDA model with",
     x$K,
-    if (approximate) "topics. Imported after" else "topics. Currently fitted by",
-    x$it,
-    if (approximate) "iterations.\n" else "Gibbs sampling iterations.\n"
+    "topics.",
+    sentopics_fit_status(x$it, approximate)
   )
   if (getOption("sentopics_print_extended", TRUE) | extended) {
     sentopics_print_extend(extended, approximate)
@@ -105,9 +112,8 @@ print.JST <- function(x, extended = FALSE, ...) {
     x$S,
     "sentiments and",
     x$K,
-    "topics. Currently fitted by",
-    x$it,
-    "Gibbs sampling iterations.\n"
+    "topics.",
+    sentopics_fit_status(x$it)
   )
   if (getOption("sentopics_print_extended", TRUE) | extended) {
     sentopics_print_extend(extended)
@@ -612,6 +618,7 @@ restore_chain_core <- function(x, base, copy = FALSE) {
 
 #' @importFrom generics fit
 #' @export
+#' @noRd
 generics::fit
 
 #' @importFrom generics refit
@@ -620,7 +627,7 @@ generics::fit
 generics::refit
 
 #' @name fit.sentopicsmodel
-#' @aliases grow
+#' @aliases fit grow
 #' @title Estimate a topic model
 #'
 #' @description This function is used to estimate a topic model created by

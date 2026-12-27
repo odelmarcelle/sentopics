@@ -23,7 +23,7 @@ knitr::opts_chunk$set(
 
 The package contains 290 monetary policy statements and related policy briefings from the European Central Bank, covering June 1998 to October 2026. Institutional communications unrelated to monetary policy, slide-only entries, podcast links and separate decision releases accompanying conference statements are excluded from this sample. The preprocessed texts are available as a `tokens` object, described in [quanteda's introduction to tokenization](https://quanteda.io/articles/quickstart.html#tokenizing-texts). Use `docvars()` to access the document metadata.
 
-The press conferences were obtained from [ECB's website](https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/html/index.en.html). The `get_ECB_press_conferences()` helper retrieves the indexed communications. Sample selection and preprocessing are documented in the [GitHub repository's data-preparation sources](https://github.com/odelmarcelle/sentopics/tree/master/data-raw), including the [exclusion list](https://github.com/odelmarcelle/sentopics/blob/master/data-raw/ECB_corpus_exclusions.csv). These source files are not installed with the package.
+The press conferences were obtained from [ECB's website](https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/html/index.en.html). The internal `get_ECB_press_conferences()` helper retrieves the indexed communications. Sample selection and preprocessing are documented in the [GitHub repository's data-preparation sources](https://github.com/odelmarcelle/sentopics/tree/master/data-raw), including the [exclusion list](https://github.com/odelmarcelle/sentopics/blob/master/data-raw/ECB_corpus_exclusions.csv). These source files are not installed with the package.
 
 ```{r}
 library("sentopics")
@@ -82,7 +82,7 @@ melt(lda, include_docvars = TRUE)
 ```
 
 
-To ease the result analysis, we can rename the default topic labels using the `sentopics_labels()` function. As a result, all outputs of the model will now display the custom labels.
+Use `sentopics_labels()` to rename topics. The custom labels appear in `coef(lda)$theta` and `plot_top_words(lda)` below. `coherence(lda)` still uses the default topic names.
 
 ```{r}
 sentopics_labels(lda) <- list(

@@ -5,8 +5,9 @@
 #'
 #' @param x a [LDA()] or [rJST()] model.
 #' @param merging_list a list where each element is an integer vector containing
-#'   the indices of topics to be merged. If named, the list's names become the
-#'   label of the aggregated themes.
+#'   the indices of topics to be merged. List names, if supplied, become the
+#'   labels of the aggregated themes and must be unique. For rJST, these
+#'   names cannot end in `_scaled`.
 #'
 #' @return A [LDA()] or [rJST()] model with the merged topics.
 #'
@@ -65,6 +66,10 @@ merge_topics <- function(x, merging_list) {
   ## TODO: check that merging list is numeric or character
   if (length(merging_list) < 2) {
     stop("The aggregation list should include at least two new topics.")
+  }
+  check_unique_labels(names(merging_list), "topic")
+  if (inherits(x, "rJST")) {
+    check_rJST_topic_labels(names(merging_list))
   }
   if (is.null(names(merging_list)) | any(is.na(names(merging_list)))) {
     names(merging_list) <- paste0("theme", 1:length(merging_list))

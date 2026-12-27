@@ -135,6 +135,7 @@ rJST.LDA <- function(x, lexicon = NULL, S = 3, gamma = 5, ...) {
   if (isTRUE(attr(x, "approx"))) {
     stop("Not possible for approximated models")
   }
+  check_rJST_topic_labels(colnames(x$theta))
   x <- as.sentopicsmodel(x)
   x$L2 <- as.numeric(S)
 

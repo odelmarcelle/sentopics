@@ -17,8 +17,9 @@ sentopics_labels(x) <- value
 character vector.}
 
 \item{value}{a list of future labels for the topic model. The list should be
-named and contain a character vector for each dimension to label. See the
-examples for a correct usage.}
+named and contain a character vector for each dimension to label. Labels
+must be unique within each dimension. For rJST, topic labels cannot end
+in \verb{_scaled}, which identifies scaled sentiment columns.}
 }
 \value{
 a character vector of topic/sentiment labels, or a named list

@@ -216,6 +216,9 @@ test_that("from seededlda", {
     apply(slda$theta, 2, function(x) head(order(-x))),
     check.attributes = FALSE
   )
+
+  colnames(slda$theta)[2] <- colnames(slda$theta)[1]
+  expect_error(as.LDA(slda), "topic labels must be unique")
 })
 
 
@@ -255,6 +258,9 @@ test_that("from keyATM", {
     apply(out$theta, 2, function(x) head(order(-x))),
     check.attributes = FALSE
   )
+
+  colnames(out$theta)[2] <- colnames(out$theta)[1]
+  expect_error(as.LDA(out, keyATM_docs), "topic labels must be unique")
 })
 
 test_that("LDAvis", {

@@ -1343,11 +1343,11 @@ melt.sentopicsmodel <- function(data, ..., include_docvars = FALSE) {
       value.name = "L2_prob"
     )
     for (i in 1:2) {
-      L2stats[[i]] <- factor(L2stats[[i]])
+      L2stats[[i]] <- factor(L2stats[[i]], levels = dimnames(data$L2post)[[i]])
     }
     if (attr(data, "Sdim") == "L1") {
       stopifnot(identical(
-        levels(L1stats[[L1_name]]),
+        levels(L2stats[[L1_name]]),
         levels(L1stats[[L1_name]])
       ))
     }

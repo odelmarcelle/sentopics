@@ -561,7 +561,7 @@ as.LDA.textmodel_lda <- function(x, ...) {
     )
   }
 
-  labels <- colnames(x$theta)
+  check_unique_labels(colnames(x$theta), "topic")
 
   beta <- x$phi
   beta[] <- x$beta
@@ -682,7 +682,7 @@ as.LDA.keyATM_output <- function(
   count_method <- match.arg(count_method)
   K <- x$keyword_k + x$no_keyword_topics
 
-  labels <- colnames(x$theta)
+  check_unique_labels(colnames(x$theta), "topic")
 
   alpha <- as.matrix(rep(utils::tail(x$values_iter$alpha_iter$alpha, 1), K))
 

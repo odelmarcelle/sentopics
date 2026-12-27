@@ -182,8 +182,10 @@ sentopics_sentiment <- function(
   .id <- positive <- negative <- topic <- L1_prob <- NULL
 
   docvars <- attr(x$tokens, "docvars")
+  has_polarity <- all(c("positive", "negative") %in% levels(x$vocabulary$lexicon))
 
   if (!override & ".sentiment" %in% names(docvars)) {
+    can_compute <- !inherits(x, "LDA") && x$it > 0 && has_polarity
     raw_cols <- c(
       ".sentiment",
       names(docvars)[
@@ -199,11 +201,12 @@ sentopics_sentiment <- function(
       stop(
         "Stored sentiment contains missing values in ",
         paste(missing, collapse = ", "),
-        ". Supply complete values with `sentopics_sentiment(x) <- value`, or recompute model sentiment with `override = TRUE`.",
+        ". Supply complete values with `sentopics_sentiment(x) <- value`.",
+        if (can_compute) " To recompute model sentiment, set `override = TRUE`.",
         call. = FALSE
       )
     }
-    if (!quiet & !inherits(x, "LDA")) {
+    if (!quiet && can_compute) {
       message(
         "'.sentiment' docvars found. Returning these values. To re-compute sentiment, please set `override = TRUE`."
       )
@@ -237,14 +240,18 @@ sentopics_sentiment <- function(
       "Impossible to compute sentiment for an LDA model. Please input first a '.sentiment' docvars by either\n\t1: ensuring the presence of a '.sentiment' docvars in the dfm or tokens object used to create the model.\n\t2: using `sentopics_sentiment(x) <- value` to register a vector of sentiment values in the topic model object."
     )
   }
-  if (any(!c("positive", "negative") %in% levels(x$vocabulary$lexicon))) {
+  if (!has_polarity) {
     stop(
       "Sentiment computation requires defined positive and negative sentiment. Ensure that a lexicon containing negative and positive categories was provided when creating the model or input a '.sentiment' docvars by either\n\t1: ensuring the presence of a '.sentiment' docvars in the dfm or tokens object used to create the model.\n\t2: using `sentopics_sentiment(x) <- value` to register a vector of sentiment values in the topic model object."
     )
   }
 
   method <- match.arg(method)
-  melted <- melt(x, include_docvars = FALSE)
+  model <- x
+  if (class(x)[1] == "sentopicsmodel") {
+    model <- if (attr(x, "reverse")) as.rJST(x) else as.JST(x)
+  }
+  melted <- melt(model, include_docvars = FALSE)
   ## store order to reverse dcast ordering
   # ord <- order(unique(melted$.id))
 
@@ -309,7 +316,7 @@ sentopics_sentiment <- function(
 
     ## dcast sorts the character topic labels, but theta is ordered by topic
     ## index. Restore the model's topic order before multiplying positionally.
-    topic_cols <- paste0(".s_", colnames(x$theta))
+    topic_cols <- paste0(".s_", colnames(model$theta))
     data.table::setcolorder(res, c(".id", topic_cols))
 
     ## recover initial ordering
@@ -318,7 +325,7 @@ sentopics_sentiment <- function(
     res <- res[match(unique(melted$.id), .id)]
     stopifnot(identical(res$.id, names(x$tokens)))
 
-    res$.sentiment <- rowSums(as.matrix(res, rownames = ".id") * x$theta)
+    res$.sentiment <- rowSums(as.matrix(res, rownames = ".id") * model$theta)
     data.table::setcolorder(res, c(".id", ".sentiment"))
 
     docvars <- utils::modifyList(docvars, res[, -".id"])
@@ -499,71 +506,71 @@ sentopics_labels <- function(x, flat = TRUE) {
 }
 #' @rdname sentopics_labels
 #' @param value a list of future labels for the topic model. The list should be
-#'   named and contain a character vector for each dimension to label. See the
-#'   examples for a correct usage.
+#'   named and contain a character vector for each dimension to label. Labels
+#'   must be unique within each dimension. For rJST, topic labels cannot end
+#'   in `_scaled`, which identifies scaled sentiment columns.
 #' @export
 `sentopics_labels<-` <- function(x, value) {
-  if (is.null(value)) {
-    attr(x, "labels") <- NULL
-    x <- fit(x, 0, displayProgress = FALSE)
-    return(x)
-  }
-
-  if (!is.list(x)) {
-    stop("Only accepts list as input")
+  if (!is.null(value) && !is.list(value)) {
+    stop("Labels must be supplied as a named list.")
   }
   if (length(setdiff(names(value), c("topic", "sentiment"))) > 0) {
     stop("List should only contain named components 'topic' or 'sentiment'.")
   }
-  if (length(value) < 1) {
-    warning("Empty input, nothing is replaced.")
+  params <- sentopicsmodel_params(x)
+  old_sentiments <- levels(x$vocabulary$lexicon)
+  original <- attr(x$vocabulary, "original_sentiments")
+  old_topics <- if (params$Sdim == "L2" && !inherits(x, "LDA")) {
+    create_labels(x, "rJST", flat = FALSE)$L1
   }
-  if (length(names(value)) < 1) {
+  if (is.null(value)) {
+    attr(x, "labels") <- NULL
+    if (!is.null(original)) {
+      levels(x$vocabulary$lexicon) <- original
+      attr(x$vocabulary, "original_sentiments") <- NULL
+    }
+  } else if (!length(value)) {
+    warning("Empty input, nothing is replaced.")
+  } else if (is.null(names(value))) {
     warning("Input list should be named.")
   }
 
-  params <- sentopicsmodel_params(x)
-  old_topic_labels <- if (!is.null(value$topic)) {
-    sentopics_labels(x, flat = FALSE)$topic
-  }
-  if (is.null(attr(x, "labels"))) {
-    attr(x, "labels") <- list()
-  }
-  if (params$L1_name %in% names(value)) {
-    if (length(value[[params$L1_name]]) != params$L1) {
-      stop(
-        "The number of ",
-        params$L1_name,
-        " labels should match the number of topics."
-      )
+  for (layer in c("L1", "L2")) {
+    field <- params[[paste0(layer, "_name")]]
+    if (!field %in% names(value)) next
+    labels <- value[[field]]
+    if (length(labels) != params[[layer]]) {
+      stop("The number of ", field, " labels should match the number of ",
+           field, "s.")
     }
-    attr(x, "labels")[["L1"]] <- value[[params$L1_name]]
-    if (params$Sdim == "L1") {
-      levels(x$vocabulary$lexicon) <- value[[params$L1_name]]
+    check_unique_labels(labels, field)
+    if (field == "topic" && !is.null(old_topics)) {
+      check_rJST_topic_labels(labels)
     }
-  }
-  if (params$L2_name %in% names(value)) {
-    if (length(value[[params$L2_name]]) != params$L2) {
-      stop(
-        "The number of ",
-        params$L2_name,
-        " labels should match the number of topics."
-      )
+    if (layer == params$Sdim && !identical(unname(labels), old_sentiments)) {
+      if (anyNA(labels)) {
+        stop("Sentiment labels must be non-missing.")
+      }
+      if (is.null(original)) {
+        attr(x$vocabulary, "original_sentiments") <- old_sentiments
+      }
+      levels(x$vocabulary$lexicon) <- labels
     }
-    attr(x, "labels")[["L2"]] <- value[[params$L2_name]]
-    if (params$Sdim == "L2") {
-      levels(x$vocabulary$lexicon) <- value[[params$L2_name]]
-    }
+    attr(x, "labels")[[layer]] <- labels
   }
 
-  ## force update of labels on theta phi ect..
   x <- fit(x, 0, displayProgress = FALSE)
+  polarity <- c("positive", "negative")
+  if (!identical(match(polarity, old_sentiments),
+                 match(polarity, levels(x$vocabulary$lexicon)))) {
+    x <- invalidate_model_sentiment(x)
+  }
 
-  ## manually adjust stored sentiment in docvars (if any)
+  # Topic labels also identify the raw and scaled rJST sentiment columns.
   docvars <- attr(x$tokens, "docvars")
-  if (!is.null(docvars) && !is.null(value$topic)) {
-    old_columns <- paste0(".s_", old_topic_labels)
-    new_columns <- paste0(".s_", value$topic)
+  if (!is.null(old_topics) && any(startsWith(names(docvars), ".s_"))) {
+    old_columns <- paste0(".s_", old_topics)
+    new_columns <- paste0(".s_", create_labels(x, "rJST", flat = FALSE)$L1)
     docvar_names <- names(docvars)
 
     for (suffix in c("", "_scaled")) {

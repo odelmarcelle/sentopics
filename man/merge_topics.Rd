@@ -10,8 +10,9 @@ merge_topics(x, merging_list)
 \item{x}{a \code{\link[=LDA]{LDA()}} or \code{\link[=rJST]{rJST()}} model.}
 
 \item{merging_list}{a list where each element is an integer vector containing
-the indices of topics to be merged. If named, the list's names become the
-label of the aggregated themes.}
+the indices of topics to be merged. List names, if supplied, become the
+labels of the aggregated themes and must be unique. For rJST, these
+names cannot end in \verb{_scaled}.}
 }
 \value{
 A \code{\link[=LDA]{LDA()}} or \code{\link[=rJST]{rJST()}} model with the merged topics.

@@ -1080,6 +1080,7 @@ makeVocabulary <- function(toks, dictionary, S) {
   ## compound valence shifter if presents
   valence <- dictionary[grepl("valence_", names(dictionary), fixed = TRUE)]
   lexicon <- dictionary[!grepl("valence_", names(dictionary), fixed = TRUE)]
+  check_unique_labels(names(lexicon), "sentiment")
 
   if (length(valence) > 0) {
     ## TODO: is it best to rely on tokens_replace or better to use gsub on types
@@ -1399,6 +1400,18 @@ computeFcm <- function(x, window = 10) {
 
 computeNPMI <- function(x, window) {
   NPMI(as.matrix(computeFcm(x, window), epsilon = 0))
+}
+
+check_unique_labels <- function(labels, field) {
+  if (anyDuplicated(labels)) {
+    stop("The ", field, " labels must be unique.", call. = FALSE)
+  }
+}
+
+check_rJST_topic_labels <- function(labels) {
+  if (any(grepl("_scaled$", labels))) {
+    stop("rJST topic labels cannot end in '_scaled'.", call. = FALSE)
+  }
 }
 
 create_labels <- function(x, class, flat = TRUE) {

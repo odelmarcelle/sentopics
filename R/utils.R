@@ -19,18 +19,35 @@ check_model_count <- function(value, name, minimum = 0) {
   }
 }
 
-check_model_prior <- function(value, name, allow_zero = FALSE) {
+check_model_prior <- function(value, name) {
   invalid <- !is.numeric(value) ||
     length(value) == 0L ||
     any(!is.finite(value)) ||
-    any(if (allow_zero) value < 0 else value <= 0)
+    any(value <= 0)
   if (invalid) {
     stop(
       "`",
       name,
-      "` must contain finite ",
-      if (allow_zero) "nonnegative" else "strictly positive",
-      " prior values.",
+      "` must contain finite strictly positive prior values.",
+      call. = FALSE
+    )
+  }
+}
+
+check_retained_tokens <- function(clean) {
+  if (!any(lengths(clean) > 0L)) {
+    stop("The corpus must contain at least one non-padding token.", call. = FALSE)
+  }
+}
+
+check_word_priors <- function(beta) {
+  # A lexicon can rule out individual words, but each distribution needs
+  # at least one possible word, even if its prior is very small.
+  mass <- rowSums(beta)
+  if (any(!is.finite(mass)) || any(mass <= 0) || min(beta) < 0) {
+    stop(
+      "Each row of `beta` must contain nonnegative values with a finite, ",
+      "positive sum. Check the vocabulary and lexicon coverage.",
       call. = FALSE
     )
   }
@@ -153,8 +170,7 @@ check_integrity <- function(x, detailed = FALSE, fast = TRUE) {
 
   if (!is.null(x$za)) {
     tmp <- unlist(x$za, use.names = FALSE, recursive = FALSE)
-    zaRange <- c(min(tmp), max(tmp))
-    zaFlag <- zaRange[1] >= 1 && zaRange[2] <= (x$L1 * x$L2)
+    zaFlag <- length(tmp) > 0L && min(tmp) >= 1 && max(tmp) <= (x$L1 * x$L2)
   } else {
     zaFlag <- TRUE
   }
@@ -1206,7 +1222,7 @@ makeVocabulary <- function(toks, dictionary, S) {
 
   ## Creation of vocabulary
   vocabulary <- data.table::data.table(
-    index = 1:length(attr(toks, "types")),
+    index = seq_along(attr(toks, "types")),
     word = c(attr(toks, "types"))
   )
 

@@ -176,12 +176,48 @@ test_that("hyperparameter update cycles update the correct priors", {
     L1 = 5,
     L2 = 1,
     L1prior = 1,
-    L2prior = 0,
     L1cycle = 1
   )
   fitted_lda <- fit(initial_lda, 5, displayProgress = FALSE)
   expect_equal(dim(fitted_lda$L1prior), c(5L, 1L))
   expect_gt(max(abs(fitted_lda$L1prior - initial_lda$L1prior)), 0)
+})
+
+# Independent fixed-point calculation from the final document counts.
+estimate_prior <- function(counts) {
+  prior <- rep(1, nrow(counts))
+  totals <- colSums(counts)
+  for (i in seq_len(3000)) {
+    numerator <- rowSums(digamma(counts + prior) - digamma(prior))
+    denominator <- sum(digamma(totals + sum(prior)) - digamma(sum(prior)))
+    updated <- prior * numerator / denominator
+    if (max(abs(updated - prior)) <= 1e-6) return(updated)
+    prior <- updated
+  }
+  stop("Reference prior estimation did not converge.")
+}
+
+test_that("both prior updates use each document exactly once", {
+  for (n in c(17, 100, 199)) {
+    for (constructor in list(JST, rJST)) {
+      set.seed(123)
+      model <- constructor(
+        ECB_press_conferences_tokens[seq_len(n)], K = 2, S = 2,
+        alpha = 1, gamma = 1, alphaCycle = 5, gammaCycle = 5
+      )
+      # Only the last iteration updates priors, so the input priors are ones.
+      x <- as.sentopicsmodel(fit(model, 5, displayProgress = FALSE))
+      zd <- vapply(x$za, tabulate, integer(4), nbins = 4)
+      first <- zd[1:2, ]
+      second <- zd[3:4, ]
+      outer <- rbind(colSums(first), colSums(second))
+      expect_equal(c(x$L1prior), estimate_prior(outer), tolerance = 1e-6)
+      expect_equal(
+        c(x$L2prior), c(estimate_prior(first), estimate_prior(second)),
+        tolerance = 1e-6
+      )
+    }
+  }
 })
 
 ### TODO: add test for utils functions such as computeTheta()

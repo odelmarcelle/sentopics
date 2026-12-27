@@ -19,6 +19,9 @@
 
 ### Other changes
 
+* Prevent a crash when fitting an empty or padding-only corpus. Individual
+  empty documents remain supported if the corpus contains a retained word.
+
 * Add `token_assignments()` to extract the topic assigned to each retained
   token. For JST and rJST, it also reports the assigned sentiment and the
   sentiment category matched in the lexicon.

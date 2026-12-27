@@ -27,7 +27,6 @@ LDA <- function(x, K = 5, alpha = 1, beta = 0.01) {
     L1 = K,
     L2 = 1,
     L1prior = alpha,
-    L2prior = 0,
     beta = beta
   ))
 }
@@ -128,7 +127,7 @@ rJST.default <- function(
 #' @export
 rJST.LDA <- function(x, lexicon = NULL, S = 3, gamma = 5, ...) {
   check_model_count(S, "S", 1)
-  check_model_prior(gamma, "gamma", allow_zero = S == 1)
+  check_model_prior(gamma, "gamma")
   if (x$it < 1) {
     stop("Requires an estimated LDA model.")
   }
@@ -343,7 +342,7 @@ sentopicsmodel <- function(
   L1_name <- if (reverse) "alpha / L1prior" else "gamma / L1prior"
   L2_name <- if (reverse) "gamma / L2prior" else "alpha / L2prior"
   check_model_prior(L1prior, L1_name)
-  check_model_prior(L2prior, L2_name, allow_zero = L2 == 1)
+  check_model_prior(L2prior, L2_name)
   check_model_prior(beta, "beta")
   if (length(beta) != 1L) {
     stop("`beta` must be a single prior value.", call. = FALSE)
@@ -384,6 +383,7 @@ sentopicsmodel <- function(
   vocabulary <- vocabulary$vocabulary
 
   clean <- cleanPadding(x)
+  check_retained_tokens(clean)
 
   if (length(L1prior) == 1L) {
     L1prior <- matrix(L1prior, L1, 1)
@@ -435,6 +435,7 @@ sentopicsmodel <- function(
   # extract alpha beta and gamma arrays only once
   model$L1prior <- cpp_model$L1prior
   model$beta <- cpp_model$beta
+  check_word_priors(model$beta)
   model$L2prior <- cpp_model$L2prior
 
   ### TODO: verify that most transfers from C to R and inversely are triggered by pointer

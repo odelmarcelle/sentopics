@@ -20,7 +20,7 @@ test_that("logLik reports the current collapsed joint for all three models", {
 
 test_that("a single second-layer category contributes zero log-likelihood", {
   toks <- ECB_press_conferences_tokens[1:12]
-  for (gamma in c(0, 1)) {
+  for (gamma in c(0.1, 1)) {
     x <- fit(rJST(toks, K = 2, S = 1, gamma = gamma), 2, displayProgress = FALSE)
     components <- attr(x$logLikelihood, "components")
     expect_identical(as.numeric(components$logLikelihoodL2), c(0, 0))

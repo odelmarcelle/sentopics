@@ -412,6 +412,8 @@ void model::iterate(uword iterations, bool displayProgress, bool computeLikeliho
 
 void model::iterateLDA(uword start, uword iterations, bool computeLikelihood, Progress& p) {
 
+  if (beta.is_empty()) Rcpp::stop("Sampling requires a nonempty vocabulary.");
+
   // re-initialize sum and count structures
   sumBeta = sum(beta, 1); // still needed for likelihood
   if (computeLikelihood) { cacheBetaTerms(); }
@@ -784,7 +786,7 @@ void model::updateAlpha() {
     DEBUG_MSG("Recomputing alpha for class: " << c);
 
     // identify documents belonging to a given class
-    index = linspace<uvec>(0, D-1);
+    index = regspace<uvec>(0, D-1);
     DEBUG_MSG("Index:");
     DEBUG_MSG(trans(index));
 
@@ -856,7 +858,7 @@ void model::updateGamma() {
   for (uword c = 0; c < C; c++){
 
     // identify documents belonging to a given class
-    index = linspace<uvec>(0, D-1);
+    index = regspace<uvec>(0, D-1);
     sub_D = index.size();
     sub_tsd = zd.cols(index);
 

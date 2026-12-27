@@ -9,3 +9,5 @@
 ^.*\.udpipe$
 ^README\.Rmd$
 ^LICENSE\.md$
+^tests/testthat/Rplots\.pdf$
+^tests/testthat/air\.toml$

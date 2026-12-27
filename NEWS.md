@@ -9,7 +9,9 @@
 
 * Rename the document dimension from `doc_id` to `.id` in `theta` (LDA, JST
   and rJST) and `pi` (JST and rJST). Use `dimnames(coef(model)$theta)$.id`
-  to retrieve the document names.
+  to retrieve the document names. Models saved with 1.1.0 retain `doc_id`
+  until rebuilt or fitted again. In 1.2.0, `names(tokens(model))` works
+  for both saved and newly fitted models.
 
 * **sentopics** no longer exports `reset()` to avoid a name conflict with
   **future**. Use `refit(model, iterations = 0)` to reinitialize a model or

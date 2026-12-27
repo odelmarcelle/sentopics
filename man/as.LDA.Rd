@@ -91,26 +91,26 @@ by \code{\link[=fit.sentopicsmodel]{fit()}}. An existing LDA model is returned u
 }
 \examples{
 \donttest{
+# Use short fits to illustrate conversion.
 ## stm
 library("stm")
-stm <- stm(poliblog5k.docs, poliblog5k.voc, K=25,
-           prevalence=~rating, data=poliblog5k.meta,
-           max.em.its=2, init.type="Spectral")
-as.LDA(stm, docs = poliblog5k.docs)
+blogs <- prepDocuments(poliblog5k.docs[1:100], poliblog5k.voc,
+                       poliblog5k.meta[1:100, ], verbose = FALSE)
+model <- stm(blogs$documents, blogs$vocab, K = 3,
+             prevalence = ~rating, data = blogs$meta,
+             max.em.its = 2, verbose = FALSE)
+as.LDA(model, docs = blogs$documents)
 # Opt in to the closest feasible conditional probabilities
-as.LDA(stm, docs = poliblog5k.docs, count_method = "optimized")
+as.LDA(model, docs = blogs$documents, count_method = "optimized")
 
 ## lda
 library("lda")
 data("cora.documents")
 data("cora.vocab")
-lda <- lda.collapsed.gibbs.sampler(cora.documents,
-                                   5, ## Num clusters
-                                   cora.vocab,
-                                   100, ## Num iterations
-                                   0.1,
-                                   0.1)
-LDA <- as.LDA_lda(lda, docs = cora.documents, alpha = .1, eta = .1)
+docs <- cora.documents[1:100]
+lda <- lda.collapsed.gibbs.sampler(docs, K = 5, vocab = cora.vocab,
+                                   num.iterations = 20, alpha = .1, eta = .1)
+LDA <- as.LDA_lda(lda, docs = docs, alpha = .1, eta = .1)
 
 ## topicmodels
 data("AssociatedPress", package = "topicmodels")
@@ -121,7 +121,7 @@ LDA <- as.LDA(lda, docs = AssociatedPress[1:20,])
 ## seededlda
 library("quanteda")
 library("seededlda")
-dfmat <- dfm_remove(dfm(ECB_press_conferences_tokens), "") # remove padding
+dfmat <- dfm_remove(dfm(ECB_press_conferences_tokens[1:100]), "") # remove padding
 lda <- textmodel_lda(dfmat, k = 6, max_iter = 100)
 LDA <- as.LDA(lda)
 
@@ -131,7 +131,8 @@ data(keyATM_data_bills, package = "keyATM")
 keyATM_docs <- keyATM_read(keyATM_data_bills$doc_dfm)
 out <- keyATM(docs = keyATM_docs, model = "base",
               no_keyword_topics = 5,
-              keywords = keyATM_data_bills$keywords)
+              keywords = keyATM_data_bills$keywords,
+              options = list(iterations = 20))
 LDA <- as.LDA(out, docs = keyATM_docs)
 }
 }

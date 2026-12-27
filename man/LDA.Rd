@@ -7,7 +7,7 @@
 LDA(x, K = 5, alpha = 1, beta = 0.01)
 }
 \arguments{
-\item{x}{tokens object containing the texts. A coercion will be attempted if \code{x} is not a tokens.}
+\item{x}{tokens object containing the texts. A coercion will be attempted if \code{x} is not a tokens object.}
 
 \item{K}{the number of topics}
 
@@ -16,40 +16,38 @@ LDA(x, K = 5, alpha = 1, beta = 0.01)
 \item{beta}{the hyperparameter of vocabulary distribution}
 }
 \value{
-An S3 list containing the model parameter and the estimated mixture.
-This object corresponds to a Gibbs sampler estimator with zero iterations.
-The MCMC can be iterated using the \code{\link[=fit.sentopicsmodel]{fit()}}
-function.
+An S3 object of class \code{LDA}. Models initialized from tokens
+are not yet fitted. Use \code{\link[=fit.sentopicsmodel]{fit()}} to start or continue Gibbs
+sampling and \code{\link[=refit]{refit()}} to restart with new assignments.
 \itemize{
-\item \code{tokens} is the tokens object used to create the model
-\item \code{vocabulary} contains the set of words of the corpus
-\item \code{it} tracks the number of Gibbs sampling iterations
-\item \code{za} is the list of topic assignment, aligned to the \code{tokens} object with
-padding removed
-\item \code{logLikelihood} returns the measured log-likelihood at each iteration,
-with a breakdown of the likelihood into hierarchical components as
-attribute
+\item \code{\link[=summary.sentopicsmodel]{summary()}} reports the model dimensions,
+prior ranges, iteration count and, after fitting, the leading words.
+\item \code{\link[=tokens.sentopicsmodel]{tokens()}} extracts the tokens stored in the
+model. \code{\link[quanteda:docvars]{docvars()}} extracts their document variables.
+\item \code{\link[=coef.sentopicsmodel]{coef()}} extracts the fitted probability
+distributions. \code{\link[=melt.sentopicsmodel]{melt()}} returns the estimated
+document mixtures in long format.
+\item \code{\link[=top_words]{top_words()}} ranks words by topic and, where applicable, sentiment.
+\code{\link[=plot.sentopicsmodel]{plot()}} displays the fitted model as a sunburst chart.
+\item \code{\link[=logLik.sentopicsmodel]{logLik()}} returns the collapsed joint
+log-likelihood of the fitted model.
 }
-
-The \code{\link[=top_words]{top_words()}} function easily extract the most probables words of each
-topic/sentiment.
 }
 \description{
-This function initialize a Latent Dirichlet Allocation model.
+This function initializes a Latent Dirichlet Allocation model.
 }
-\details{
-The \code{rJST.LDA} methods enable the transition from a previously
-estimated \link{LDA} model to a sentiment-aware \code{rJST} model. The function
-retains the previously estimated topics and randomly assigns sentiment to
-every word of the corpus. The new model will retain the iteration count of
-the initial \link{LDA} model.
-
-The lexicon must preserve the fitted LDA model's token sequence and
-vocabulary order. Valence shifters can compound words (for example,
-\verb{not good}) and therefore change that sequence. Such a transition is
-rejected because the existing topic assignments no longer identify the
-same words. In that case, initialize \code{rJST()} directly from the original
-tokens with the lexicon and fit the new model.
+\note{
+The model is an S3 list containing the model parameters and, after
+fitting, the estimated mixtures.
+\itemize{
+\item \code{tokens} is the tokens object stored after preprocessing
+\item \code{vocabulary} contains the set of words of the corpus
+\item \code{it} tracks the number of Gibbs sampling iterations
+\item \code{za} is the list of latent assignments, aligned to the \code{tokens} object
+with padding removed
+\item \code{logLikelihood} stores the log-likelihood at each iteration when
+requested, with a breakdown into hierarchical components as an attribute
+}
 }
 \examples{
 \donttest{# creating a model

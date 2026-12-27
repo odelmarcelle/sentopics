@@ -1,12 +1,14 @@
 #' Create a latent Dirichlet allocation model
 #'
-#' @description This function initialize a Latent Dirichlet Allocation model.
+#' @description This function initializes a Latent Dirichlet Allocation model.
 #'
 #' @references Blei, D.M., Ng, A.Y. and Jordan, M.I. (2003). [Latent Dirichlet
 #'   Allocation](http://www.cs.columbia.edu/~blei/papers/BleiNgJordan2003.pdf).
 #'   *Journal of Machine Learning Research*, 3, 993--1022.
 #'
-#' @inherit rJST
+#' @inherit sentopicsmodel params author note
+#' @inheritParams rJST
+#' @return `r roxygen_sentopicsmodel_return("LDA")`
 #' @export
 #' @family topic models
 #' @seealso Fitting a model: \code{\link[=fit.sentopicsmodel]{fit()}}, extracting
@@ -32,7 +34,7 @@ LDA <- function(x, K = 5, alpha = 1, beta = 0.01) {
 
 #' Create a reverse joint sentiment/topic model
 #'
-#' @description This function initialize a Reverse Joint Sentiment/Topic model.
+#' @description This function initializes a Reverse Joint Sentiment/Topic model.
 #'
 #' @references Lin, C. and He, Y. (2009). [Joint sentiment/topic model for
 #' sentiment analysis](https://dl.acm.org/doi/10.1145/1645953.1646003). In *Proceedings
@@ -41,11 +43,12 @@ LDA <- function(x, K = 5, alpha = 1, beta = 0.01) {
 #'
 #' Lin, C., He, Y., Everson, R. and Ruger, S. (2012). Weakly Supervised Joint
 #' Sentiment-Topic Detection from Text.
-#' *IEEE Transactions on Knowledge and Data Engineering*, 24(6), 1134–-1145.
+#' *IEEE Transactions on Knowledge and Data Engineering*, 24(6), 1134--1145.
 #' \doi{10.1109/TKDE.2011.48}.
 #'
-#' @inherit sentopicsmodel
+#' @inherit sentopicsmodel params author note
 #'
+#' @param x tokens object containing the texts or a fitted [LDA()] model.
 #' @param K the number of topics
 #' @param S the number of sentiments
 #' @param alpha the hyperparameter of topic-document distribution
@@ -53,8 +56,10 @@ LDA <- function(x, K = 5, alpha = 1, beta = 0.01) {
 #' @param alphaCycle integer specifying the cycle size between two updates of
 #'   the hyperparameter alpha
 #' @param gammaCycle integer specifying the cycle size between two updates of
-#'   the hyperparameter alpha
-#' @param ... not used
+#'   the hyperparameter gamma
+#' @param ... additional arguments passed to the selected method
+#'
+#' @return `r roxygen_sentopicsmodel_return("rJST")`
 #'
 #' @export
 #' @seealso Fitting a model: \code{\link[=fit.sentopicsmodel]{fit()}}, extracting
@@ -108,11 +113,11 @@ rJST.default <- function(
   ))
 }
 #' @rdname rJST
-#' @details The `rJST.LDA` methods enable the transition from a previously
+#' @details The `rJST.LDA` method enables the transition from a previously
 #'   estimated [LDA] model to a sentiment-aware `rJST` model. The function
-#'   retains the previously estimated topics and randomly assigns sentiment to
-#'   every word of the corpus. The new model will retain the iteration count of
-#'   the initial [LDA] model.
+#'   retains the previously estimated topics and assigns sentiment according to
+#'   the lexicon or at random for words outside the lexicon.
+#'   The new model retains the iteration count of the initial [LDA] model.
 #'
 #'   The lexicon must preserve the fitted LDA model's token sequence and
 #'   vocabulary order. Valence shifters can compound words (for example,
@@ -214,7 +219,7 @@ rJST.LDA <- function(x, lexicon = NULL, S = 3, gamma = 5, ...) {
 
 #' Create a joint sentiment/topic model
 #'
-#' @description This function initialize a Joint Sentiment/Topic model.
+#' @description This function initializes a Joint Sentiment/Topic model.
 #'
 #' @references Lin, C. and He, Y. (2009). [Joint sentiment/topic model for
 #' sentiment analysis](https://dl.acm.org/doi/10.1145/1645953.1646003). In *Proceedings
@@ -223,10 +228,12 @@ rJST.LDA <- function(x, lexicon = NULL, S = 3, gamma = 5, ...) {
 #'
 #' Lin, C., He, Y., Everson, R. and Ruger, S. (2012). Weakly Supervised Joint
 #' Sentiment-Topic Detection from Text.
-#' *IEEE Transactions on Knowledge and Data Engineering*, 24(6), 1134–-1145.
+#' *IEEE Transactions on Knowledge and Data Engineering*, 24(6), 1134--1145.
 #' \doi{10.1109/TKDE.2011.48}.
 #'
-#' @inherit rJST
+#' @inherit sentopicsmodel params author note
+#' @inheritParams rJST
+#' @return `r roxygen_sentopicsmodel_return("JST")`
 #' @export
 #' @seealso Fitting a model: \code{\link[=fit.sentopicsmodel]{fit()}},
 #'   extracting top words: [top_words()]
@@ -264,17 +271,17 @@ JST <- function(
 }
 
 
-#' Create a sentopic model
+#' Create a sentopics model
 #'
 #' @author Olivier Delmarcelle
 #'
 #' @description The set of functions [LDA()], [JST()], [rJST()] and
-#'   [sentopicsmodel()] are all wrappers to an unified C++ routine and attempt to
+#'   [sentopicsmodel()] are all wrappers to a unified C++ routine and attempt to
 #'   replicate their corresponding model. This function is the lower level
 #'   wrapper to the C++ routine.
 #'
 #'
-#' @param x tokens object containing the texts. A coercion will be attempted if `x` is not a tokens.
+#' @param x tokens object containing the texts. A coercion will be attempted if `x` is not a tokens object.
 #' @param L1 the number of labels in the first document mixture layer
 #' @param L2 the number of labels in the second document mixture layer
 #' @param L1prior the first layer hyperparameter of document mixtures
@@ -296,22 +303,18 @@ JST <- function(
 #'
 #' @keywords internal
 #'
-#' @return An S3 list containing the model parameter and the estimated mixture.
-#'   This object corresponds to a Gibbs sampler estimator with zero iterations.
-#'   The MCMC can be iterated using the \code{\link[=fit.sentopicsmodel]{fit()}}
-#'   function.
+#' @return `r roxygen_sentopicsmodel_return("sentopicsmodel")`
 #'
-#'   - `tokens` is the tokens object used to create the model
+#' @note The model is an S3 list containing the model parameters and, after
+#'   fitting, the estimated mixtures.
+#'
+#'   - `tokens` is the tokens object stored after preprocessing
 #'   - `vocabulary` contains the set of words of the corpus
 #'   - `it` tracks the number of Gibbs sampling iterations
-#'   - `za` is the list of topic assignment, aligned to the `tokens` object with
-#'     padding removed
-#'   - `logLikelihood` returns the measured log-likelihood at each iteration,
-#'     with a breakdown of the likelihood into hierarchical components as
-#'     attribute
-#'
-#'   The [top_words()] function easily extract the most probables words of each
-#'   topic/sentiment.
+#'   - `za` is the list of latent assignments, aligned to the `tokens` object
+#'     with padding removed
+#'   - `logLikelihood` stores the log-likelihood at each iteration when
+#'     requested, with a breakdown into hierarchical components as an attribute
 #'
 #' @export
 #' @examples
@@ -445,4 +448,26 @@ sentopicsmodel <- function(
   attr(model, "Sdim") <- Sdim
   # if (length(dictVal) > 0) attr(model$vocabulary, "compounds") <- compounds
   reorder_sentopicsmodel(model)
+}
+
+# Shared roxygen documentation for the model constructors.
+roxygen_sentopicsmodel_return <- function(model) {
+  paste(
+    sprintf("An S3 object of class `%s`. Models initialized from tokens", model),
+    "are not yet fitted. Use [`fit()`][fit.sentopicsmodel] to start or continue Gibbs",
+    "sampling and [refit()] to restart with new assignments.",
+    "",
+    "* [`summary()`][summary.sentopicsmodel] reports the model dimensions,",
+    "  prior ranges, iteration count and, after fitting, the leading words.",
+    "* [`tokens()`][tokens.sentopicsmodel] extracts the tokens stored in the",
+    "  model. [`docvars()`][quanteda::docvars] extracts their document variables.",
+    "* [`coef()`][coef.sentopicsmodel] extracts the fitted probability",
+    "  distributions. [`melt()`][melt.sentopicsmodel] returns the estimated",
+    "  document mixtures in long format.",
+    "* [top_words()] ranks words by topic and, where applicable, sentiment.",
+    "  [`plot()`][plot.sentopicsmodel] displays the fitted model as a sunburst chart.",
+    "* [`logLik()`][logLik.sentopicsmodel] returns the collapsed joint",
+    "  log-likelihood of the fitted model.",
+    sep = "\n"
+  )
 }

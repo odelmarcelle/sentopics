@@ -95,9 +95,9 @@ NULL
 
 #' Loughran-McDonald lexicon
 #'
-#' @description The Loughran-McDonald lexicon for financial texts adapted for
-#'   usage in **sentopics**. The lexicon is enhanced with two list of
-#'   valence-shifting words.
+#' @description This dictionary combines the 2018 Loughran-McDonald positive
+#'   and negative word lists for financial texts with two lists of valence
+#'   shifters (negators and amplifiers).
 #'
 #' @seealso [JST()], [rJST()]
 #'
@@ -114,8 +114,15 @@ NULL
 #' @format A [quanteda::dictionary] containing two polarity categories (negative
 #'   and positive) and two valence-shifting categories (negator and amplifier).
 #'
-#' @source \url{https://sraf.nd.edu/loughranmcdonald-master-dictionary/} for the
-#'   lexicon and [lexicon::hash_valence_shifters] for the valence shifters.
+#' @source [Loughran-McDonald sentiment word lists](https://sraf.nd.edu/loughranmcdonald-master-dictionary/).
+#'   The valence shifters come from [sentometrics::list_valence_shifters],
+#'   which draws on [lexicon::hash_valence_shifters].
+#'
+#' @section License:
+#'   The Loughran-McDonald positive and negative word lists are free to use
+#'   for academic research. Commercial use requires a separate license.
+#'   See the [official website](https://sraf.nd.edu/loughranmcdonald-master-dictionary/)
+#'   for licensing information.
 #'
 #' @references Loughran, T. & McDonald, B. (2011). When Is a Liability Not a
 #'   Liability? Textual Analysis, Dictionaries, and

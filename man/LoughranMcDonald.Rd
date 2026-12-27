@@ -9,16 +9,17 @@ A \link[quanteda:dictionary]{quanteda::dictionary} containing two polarity categ
 and positive) and two valence-shifting categories (negator and amplifier).
 }
 \source{
-\url{https://sraf.nd.edu/loughranmcdonald-master-dictionary/} for the
-lexicon and \link[lexicon:hash_valence_shifters]{lexicon::hash_valence_shifters} for the valence shifters.
+\href{https://sraf.nd.edu/loughranmcdonald-master-dictionary/}{Loughran-McDonald sentiment word lists}.
+The valence shifters come from \link[sentometrics:list_valence_shifters]{sentometrics::list_valence_shifters},
+which draws on \link[lexicon:hash_valence_shifters]{lexicon::hash_valence_shifters}.
 }
 \usage{
 LoughranMcDonald
 }
 \description{
-The Loughran-McDonald lexicon for financial texts adapted for
-usage in \strong{sentopics}. The lexicon is enhanced with two list of
-valence-shifting words.
+This dictionary combines the 2018 Loughran-McDonald positive
+and negative word lists for financial texts with two lists of valence
+shifters (negators and amplifiers).
 }
 \details{
 Valence shifters operate on the tokens supplied to the model:
@@ -28,6 +29,14 @@ Shifters already removed during preprocessing cannot affect sentiment.
 In particular, \link{ECB_press_conferences_tokens} contains no lexicon negators;
 use the original text with suitable preprocessing when negation matters.
 }
+\section{License}{
+
+The Loughran-McDonald positive and negative word lists are free to use
+for academic research. Commercial use requires a separate license.
+See the \href{https://sraf.nd.edu/loughranmcdonald-master-dictionary/}{official website}
+for licensing information.
+}
+
 \examples{
 JST(ECB_press_conferences_tokens, lexicon = LoughranMcDonald)
 
